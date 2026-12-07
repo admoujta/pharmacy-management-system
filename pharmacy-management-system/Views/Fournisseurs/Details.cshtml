@@ -1,0 +1,43 @@
+@model pharmacy_management_system.Models.Fournisseur
+
+@{
+    ViewData["Title"] = "Détails du fournisseur";
+}
+
+<h1>Détails du fournisseur</h1>
+
+<hr />
+
+<div>
+    <dl class="row">
+
+        <dt class="col-sm-3">Identifiant</dt>
+        <dd class="col-sm-9">@Model.IdFournisseur</dd>
+
+        <dt class="col-sm-3">Nom du fournisseur</dt>
+        <dd class="col-sm-9">@Model.Nom</dd>
+
+        <dt class="col-sm-3">Téléphone</dt>
+        <dd class="col-sm-9">@Model.Telephone</dd>
+
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9">@Model.Email</dd>
+
+        <dt class="col-sm-3">Adresse</dt>
+        <dd class="col-sm-9">@Model.Adresse</dd>
+
+    </dl>
+</div>
+
+<div>
+    <a asp-action="Edit"
+       asp-route-id="@Model.IdFournisseur"
+       class="btn btn-primary">
+        Modifier
+    </a>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Retour à la liste
+    </a>
+</div>

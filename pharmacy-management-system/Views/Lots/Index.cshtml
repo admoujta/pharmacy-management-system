@@ -1,0 +1,84 @@
+@model IEnumerable<pharmacy_management_system.Models.Lot>
+
+@{
+    ViewData["Title"] = "Gestion des lots";
+}
+
+<h1>Gestion des lots</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-success">
+        Ajouter un lot
+    </a>
+</p>
+
+<table class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th>Numéro du lot</th>
+            <th>Médicament</th>
+            <th>Date de péremption</th>
+            <th>Stock</th>
+            <th>État</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.NumeroLot</td>
+
+                <td>@item.Medicament?.Nom</td>
+
+                <td>
+                    @item.DatePeremption.ToString("dd/MM/yyyy")
+                </td>
+
+                <td>@item.QuantiteStock</td>
+
+                <td>
+                    @if (item.DatePeremption.Date < DateTime.Today)
+                    {
+                        <span class="badge bg-danger">
+                            Périmé
+                        </span>
+                    }
+                    else if (item.QuantiteStock == 0)
+                    {
+                        <span class="badge bg-warning text-dark">
+                            Rupture
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">
+                            Disponible
+                        </span>
+                    }
+                </td>
+
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@item.IdLot"
+                       class="btn btn-sm btn-primary">
+                        Modifier
+                    </a>
+
+                    <a asp-action="Details"
+                       asp-route-id="@item.IdLot"
+                       class="btn btn-sm btn-info">
+                        Détails
+                    </a>
+
+                    <a asp-action="Delete"
+                       asp-route-id="@item.IdLot"
+                       class="btn btn-sm btn-danger">
+                        Supprimer
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

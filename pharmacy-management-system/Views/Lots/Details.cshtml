@@ -1,0 +1,70 @@
+@model pharmacy_management_system.Models.Lot
+
+@{
+    ViewData["Title"] = "Détails du lot";
+}
+
+<h1>Détails du lot</h1>
+
+<hr />
+
+<div>
+    <dl class="row">
+
+        <dt class="col-sm-3">Identifiant</dt>
+        <dd class="col-sm-9">@Model.IdLot</dd>
+
+        <dt class="col-sm-3">Numéro du lot</dt>
+        <dd class="col-sm-9">@Model.NumeroLot</dd>
+
+        <dt class="col-sm-3">Médicament</dt>
+        <dd class="col-sm-9">@Model.Medicament?.Nom</dd>
+
+        <dt class="col-sm-3">Date de péremption</dt>
+        <dd class="col-sm-9">
+            @Model.DatePeremption.ToString("dd/MM/yyyy")
+        </dd>
+
+        <dt class="col-sm-3">Quantité en stock</dt>
+        <dd class="col-sm-9">@Model.QuantiteStock</dd>
+
+        <dt class="col-sm-3">État du lot</dt>
+
+        <dd class="col-sm-9">
+
+            @if (Model.DatePeremption.Date < DateTime.Today)
+            {
+                <span class="badge bg-danger">
+                    Périmé
+                </span>
+            }
+            else if (Model.QuantiteStock == 0)
+            {
+                <span class="badge bg-warning text-dark">
+                    Rupture de stock
+                </span>
+            }
+            else
+            {
+                <span class="badge bg-success">
+                    Disponible
+                </span>
+            }
+
+        </dd>
+
+    </dl>
+</div>
+
+<div>
+    <a asp-action="Edit"
+       asp-route-id="@Model.IdLot"
+       class="btn btn-primary">
+        Modifier
+    </a>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Retour à la liste
+    </a>
+</div>

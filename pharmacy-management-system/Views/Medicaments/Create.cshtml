@@ -1,0 +1,87 @@
+@model pharmacy_management_system.Models.Medicament
+
+@{
+    ViewData["Title"] = "Ajouter un médicament";
+}
+
+<h1>Ajouter un médicament</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="All"
+                 class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Nom" class="form-label"></label>
+                <input asp-for="Nom" class="form-control" />
+                <span asp-validation-for="Nom"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CodeBarres" class="form-label">
+                    Code-barres
+                </label>
+                <input asp-for="CodeBarres" class="form-control" />
+                <span asp-validation-for="CodeBarres"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PrixVente" class="form-label">
+                    Prix de vente (DH)
+                </label>
+                <input asp-for="PrixVente" class="form-control" />
+                <span asp-validation-for="PrixVente"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SeuilAlerte" class="form-label">
+                    Seuil d'alerte
+                </label>
+                <input asp-for="SeuilAlerte" class="form-control" />
+                <span asp-validation-for="SeuilAlerte"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="IdCategorie" class="form-label">
+                    Catégorie
+                </label>
+
+                <select asp-for="IdCategorie"
+                        class="form-select"
+                        asp-items="ViewBag.IdCategorie">
+
+                    <option value="">Choisir une catégorie</option>
+
+                </select>
+
+                <span asp-validation-for="IdCategorie"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Enregistrer
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Annuler
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

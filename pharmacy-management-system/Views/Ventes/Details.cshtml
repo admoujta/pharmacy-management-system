@@ -1,0 +1,322 @@
+@model pharmacy_management_system.Models.Vente
+
+@{
+    ViewData["Title"] = "Détails de la vente";
+}
+
+<h1>Détails de la vente</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<hr />
+
+<dl class="row">
+
+    <dt class="col-sm-3">Référence</dt>
+    <dd class="col-sm-9">VTE-@Model.IdVente</dd>
+
+    <dt class="col-sm-3">Date de vente</dt>
+    <dd class="col-sm-9">
+        @Model.DateVente.ToString("dd/MM/yyyy")
+    </dd>
+
+    <dt class="col-sm-3">Client</dt>
+    <dd class="col-sm-9">
+
+        @if (Model.Client == null)
+        {
+            <span>Client anonyme</span>
+        }
+        else
+        {
+            @Model.Client.Nom
+            @Model.Client.Prenom
+        }
+
+    </dd>
+
+    <dt class="col-sm-3">Utilisateur</dt>
+    <dd class="col-sm-9">
+        @Model.Utilisateur?.Nom
+        @Model.Utilisateur?.Prenom
+    </dd>
+
+    <dt class="col-sm-3">Statut</dt>
+
+    <dd class="col-sm-9">
+
+        @if (Model.Statut == "Valide")
+        {
+            <span class="badge bg-success">
+                Validée
+            </span>
+        }
+        else
+        {
+            <span class="badge bg-warning text-dark">
+                En attente
+            </span>
+        }
+
+    </dd>
+
+</dl>
+
+<hr />
+
+<h4>Articles de la vente</h4>
+
+<div class="table-responsive">
+
+    <table class="table table-bordered table-striped">
+
+        <thead>
+            <tr>
+                <th>Médicament</th>
+                <th>Lot</th>
+                <th>Quantité</th>
+                <th>Prix unitaire</th>
+                <th>Sous-total</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @foreach (var ligne in Model.Lignes)
+            {
+                <tr>
+
+                    <td>@ligne.Lot?.Medicament?.Nom</td>
+
+                    <td>@ligne.Lot?.NumeroLot</td>
+
+                    <td>@ligne.Quantite</td>
+
+                    <td>
+                        @ligne.PrixUnitaire.ToString("N2") DH
+                    </td>
+
+                    <td>
+                        @ligne.CalculerSousTotal().ToString("N2") DH
+                    </td>
+
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<div class="text-end">
+
+    <h3 class="text-success">
+        Total : @Model.MontantTotal.ToString("N2") DH
+    </h3>
+
+</div>
+
+<hr />
+
+@if (Model.Statut == "En attente")
+{
+    <form asp-action="Valider"
+          asp-route-id="@Model.IdVente"
+          method="post"
+          class="d-inline"
+          onsubmit="return confirm('Confirmer la vente et la diminution du stock ?');">
+
+        <button type="submit" class="btn btn-success">
+            Valider la vente
+        </button>
+
+    </form>
+
+    <a asp-action="Edit"
+       asp-route-id="@Model.IdVente"
+       class="btn btn-primary">
+        Modifier
+    </a>
+
+    <a asp-action="Delete"
+       asp-route-id="@Model.IdVente"
+       class="btn btn-danger">
+        Supprimer
+    </a>
+}
+else
+{
+    <div class="alert alert-info">
+        Cette vente est validée.
+        Elle ne peut plus être modifiée ou supprimée.
+    </div>
+}
+
+<a asp-action="Index" class="btn btn-secondary">
+    Retour à la liste
+</a>
+@if (Model.Statut == "Valide")
+{
+    decimal montantPaye = (decimal)ViewBag.MontantPaye;
+
+    decimal reste = (decimal)ViewBag.ResteAPayer;
+
+    var paiements =
+        (IEnumerable<pharmacy_management_system.Models.Paiement>)
+        ViewBag.Paiements;
+
+    <hr />
+
+    <h3>Situation financière</h3>
+
+    <div class="row mb-3">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    <h6>Total de la vente</h6>
+
+                    <h3>
+                        @Model.MontantTotal.ToString("N2") DH
+                    </h3>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    <h6>Montant payé</h6>
+
+                    <h3 class="text-success">
+                        @montantPaye.ToString("N2") DH
+                    </h3>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    <h6>Reste à payer</h6>
+
+                    <h3 class="text-danger">
+                        @reste.ToString("N2") DH
+                    </h3>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    @if (reste > 0)
+    {
+        <a asp-controller="Paiements"
+           asp-action="Create"
+           asp-route-idVente="@Model.IdVente"
+           class="btn btn-success">
+
+            Encaisser la vente
+
+        </a>
+    }
+    else if (reste == 0)
+    {
+        <div class="alert alert-success">
+
+            Vente intégralement payée.
+
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">
+            Anomalie dans les paiements de cette vente.
+        </div>
+    }
+
+    <h4 class="mt-4">Historique des paiements</h4>
+
+    <table class="table table-striped">
+
+        <thead>
+            <tr>
+                <th>Référence</th>
+                <th>Date</th>
+                <th>Mode</th>
+                <th>Montant</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @foreach (var paiement in paiements)
+            {
+                <tr>
+
+                    <td>PAY-@paiement.IdPaiement</td>
+
+                    <td>
+                        @paiement.DatePaiement.ToString("dd/MM/yyyy HH:mm")
+                    </td>
+
+                    <td>
+                        @(paiement.ModePaiement == "Especes"
+                            ? "Espèces"
+                            : paiement.ModePaiement)
+                    </td>
+
+                    <td>
+                        @paiement.Montant.ToString("N2") DH
+                    </td>
+
+                    <td>
+
+                        <a asp-controller="Paiements"
+                           asp-action="Details"
+                           asp-route-id="@paiement.IdPaiement"
+                           class="btn btn-sm btn-info">
+
+                            Détails
+
+                        </a>
+
+                    </td>
+
+                </tr>
+            }
+
+            @if (!paiements.Any())
+            {
+                <tr>
+                    <td colspan="5"
+                        class="text-center text-muted">
+                        Aucun paiement enregistré.
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+}

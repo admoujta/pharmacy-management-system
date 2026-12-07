@@ -1,0 +1,70 @@
+@model IEnumerable<pharmacy_management_system.Models.Fournisseur>
+
+@{
+    ViewData["Title"] = "Gestion des fournisseurs";
+}
+
+<h1>Gestion des fournisseurs</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-success">
+        Ajouter un fournisseur
+    </a>
+</p>
+
+<div class="table-responsive">
+
+    <table class="table table-striped table-hover">
+
+        <thead>
+            <tr>
+                <th>Nom du fournisseur</th>
+                <th>Téléphone</th>
+                <th>Email</th>
+                <th>Adresse</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @foreach (var item in Model)
+            {
+                <tr>
+
+                    <td>@item.Nom</td>
+
+                    <td>@item.Telephone</td>
+
+                    <td>@item.Email</td>
+
+                    <td>@item.Adresse</td>
+
+                    <td>
+                        <a asp-action="Edit"
+                           asp-route-id="@item.IdFournisseur"
+                           class="btn btn-sm btn-primary">
+                            Modifier
+                        </a>
+
+                        <a asp-action="Details"
+                           asp-route-id="@item.IdFournisseur"
+                           class="btn btn-sm btn-info">
+                            Détails
+                        </a>
+
+                        <a asp-action="Delete"
+                           asp-route-id="@item.IdFournisseur"
+                           class="btn btn-sm btn-danger">
+                            Supprimer
+                        </a>
+                    </td>
+
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+
+</div>

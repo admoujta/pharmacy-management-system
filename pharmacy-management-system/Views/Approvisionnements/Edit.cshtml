@@ -1,0 +1,31 @@
+@model pharmacy_management_system.ViewModels.ApprovisionnementViewModel
+
+@{
+    ViewData["Title"] = "Modifier un approvisionnement";
+}
+
+<h1>Modifier un approvisionnement</h1>
+
+<hr />
+
+<form asp-action="Edit"
+      asp-route-id="@Model.IdApprovisionnement"
+      method="post">
+
+    <partial name="_Formulaire" model="Model" />
+
+    <button type="submit" class="btn btn-primary">
+        Enregistrer les modifications
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Annuler
+    </a>
+
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

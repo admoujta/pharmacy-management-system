@@ -1,0 +1,82 @@
+@model pharmacy_management_system.Models.Fournisseur
+
+@{
+    ViewData["Title"] = "Modifier un fournisseur";
+}
+
+<h1>Modifier un fournisseur</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Edit"
+              asp-route-id="@Model.IdFournisseur"
+              method="post">
+
+            <div asp-validation-summary="All"
+                 class="text-danger"></div>
+
+            <input type="hidden" asp-for="IdFournisseur" />
+
+            <div class="mb-3">
+                <label asp-for="Nom" class="form-label">
+                    Nom du fournisseur
+                </label>
+                <input asp-for="Nom" class="form-control" />
+                <span asp-validation-for="Nom"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Telephone" class="form-label">
+                    Téléphone
+                </label>
+                <input asp-for="Telephone"
+                       type="tel"
+                       class="form-control" />
+                <span asp-validation-for="Telephone"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">
+                    Adresse email
+                </label>
+                <input asp-for="Email"
+                       type="email"
+                       class="form-control" />
+                <span asp-validation-for="Email"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Adresse" class="form-label">
+                    Adresse
+                </label>
+                <textarea asp-for="Adresse"
+                          class="form-control"
+                          rows="3"></textarea>
+                <span asp-validation-for="Adresse"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Enregistrer
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Annuler
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

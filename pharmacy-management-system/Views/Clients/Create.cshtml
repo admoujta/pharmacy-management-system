@@ -1,0 +1,80 @@
+@model pharmacy_management_system.Models.Client
+
+@{
+    ViewData["Title"] = "Ajouter un client";
+}
+
+<h1>Ajouter un client</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="All"
+                 class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Nom" class="form-label">Nom</label>
+
+                <input asp-for="Nom" class="form-control" />
+
+                <span asp-validation-for="Nom"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Prenom" class="form-label">
+                    Prénom
+                </label>
+
+                <input asp-for="Prenom" class="form-control" />
+
+                <span asp-validation-for="Prenom"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Telephone" class="form-label">
+                    Téléphone
+                </label>
+
+                <input asp-for="Telephone"
+                       type="tel"
+                       class="form-control" />
+
+                <span asp-validation-for="Telephone"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Email</label>
+
+                <input asp-for="Email"
+                       type="email"
+                       class="form-control" />
+
+                <span asp-validation-for="Email"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Enregistrer
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Annuler
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

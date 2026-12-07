@@ -1,0 +1,50 @@
+@model pharmacy_management_system.Models.Fournisseur
+
+@{
+    ViewData["Title"] = "Supprimer un fournisseur";
+}
+
+<h1>Supprimer un fournisseur</h1>
+
+<h4 class="text-danger">
+    Voulez-vous vraiment supprimer ce fournisseur ?
+</h4>
+
+<hr />
+
+<div asp-validation-summary="All"
+     class="text-danger"></div>
+
+<div>
+    <dl class="row">
+
+        <dt class="col-sm-3">Nom du fournisseur</dt>
+        <dd class="col-sm-9">@Model.Nom</dd>
+
+        <dt class="col-sm-3">Téléphone</dt>
+        <dd class="col-sm-9">@Model.Telephone</dd>
+
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9">@Model.Email</dd>
+
+        <dt class="col-sm-3">Adresse</dt>
+        <dd class="col-sm-9">@Model.Adresse</dd>
+
+    </dl>
+
+    <form asp-action="Delete"
+          asp-route-id="@Model.IdFournisseur"
+          method="post">
+
+        <input type="hidden" asp-for="IdFournisseur" />
+
+        <button type="submit" class="btn btn-danger">
+            Supprimer
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Annuler
+        </a>
+
+    </form>
+</div>

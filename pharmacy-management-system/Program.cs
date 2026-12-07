@@ -1,10 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using pharmacy_management_system.Data;
+using pharmacy_management_system.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<VenteService>();
+builder.Services.AddScoped<PaiementService>();
+builder.Services.AddScoped<ApprovisionnementService>();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));

@@ -1,0 +1,37 @@
+@model pharmacy_management_system.Models.Role
+
+@{
+    ViewData["Title"] = "Détails du rôle";
+}
+
+<h1>Détails du rôle</h1>
+
+<hr />
+
+<div>
+    <dl class="row">
+
+        <dt class="col-sm-3">Identifiant</dt>
+        <dd class="col-sm-9">@Model.IdRole</dd>
+
+        <dt class="col-sm-3">Nom du rôle</dt>
+        <dd class="col-sm-9">@Model.NomRole</dd>
+
+        <dt class="col-sm-3">Description</dt>
+        <dd class="col-sm-9">@Model.Description</dd>
+
+    </dl>
+</div>
+
+<div>
+    <a asp-action="Edit"
+       asp-route-id="@Model.IdRole"
+       class="btn btn-primary">
+        Modifier
+    </a>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Retour à la liste
+    </a>
+</div>

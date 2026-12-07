@@ -1,0 +1,65 @@
+@model IEnumerable<pharmacy_management_system.Models.Medicament>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Nom)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CodeBarres)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.PrixVente)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SeuilAlerte)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IdCategorie)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Categorie)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.Nom)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.CodeBarres)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.PrixVente)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.SeuilAlerte)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.IdCategorie)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Categorie)
+            </td>
+            <td>
+                    <a asp-action="Edit" asp-route-id="@item.IdMedicament">Modifier</a> |
+                    <a asp-action="Details" asp-route-id="@item.IdMedicament">Détails</a> |
+                    <a asp-action="Delete" asp-route-id="@item.IdMedicament">Supprimer</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

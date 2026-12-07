@@ -1,0 +1,55 @@
+@model pharmacy_management_system.Models.Categorie
+
+@{
+    ViewData["Title"] = "Supprimer une catégorie";
+}
+
+<h1>Supprimer une catégorie</h1>
+
+<h4 class="text-danger">
+    Voulez-vous vraiment supprimer cette catégorie ?
+</h4>
+
+<hr />
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger"></div>
+
+<div>
+    <dl class="row">
+
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Libelle)
+        </dt>
+
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Libelle)
+        </dd>
+
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Description)
+        </dt>
+
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Description)
+        </dd>
+
+    </dl>
+
+    <form asp-action="Delete"
+          asp-route-id="@Model.IdCategorie"
+          method="post">
+
+        <input type="hidden" asp-for="IdCategorie" />
+
+        <input type="submit"
+               value="Supprimer"
+               class="btn btn-danger" />
+
+        <a asp-action="Index"
+           class="btn btn-secondary">
+            Annuler
+        </a>
+
+    </form>
+</div>

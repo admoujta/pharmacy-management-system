@@ -1,0 +1,33 @@
+@model pharmacy_management_system.ViewModels.ApprovisionnementViewModel
+
+@{
+    ViewData["Title"] = "Nouvel approvisionnement";
+}
+
+<h1>Nouvel approvisionnement</h1>
+
+<p class="text-muted">
+    Enregistrer un achat auprès d'un fournisseur.
+</p>
+
+<hr />
+
+<form asp-action="Create" method="post">
+
+    <partial name="_Formulaire" model="Model" />
+
+    <button type="submit" class="btn btn-success">
+        Enregistrer
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Annuler
+    </a>
+
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

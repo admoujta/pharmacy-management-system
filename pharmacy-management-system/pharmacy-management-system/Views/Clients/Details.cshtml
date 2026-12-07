@@ -1,0 +1,38 @@
+@model pharmacy_management_system.Models.Client
+
+@{
+    ViewData["Title"] = "Détails du client";
+}
+
+<h1>Détails du client</h1>
+
+<hr />
+
+<dl class="row">
+
+    <dt class="col-sm-3">Identifiant</dt>
+    <dd class="col-sm-9">@Model.IdClient</dd>
+
+    <dt class="col-sm-3">Nom</dt>
+    <dd class="col-sm-9">@Model.Nom</dd>
+
+    <dt class="col-sm-3">Prénom</dt>
+    <dd class="col-sm-9">@Model.Prenom</dd>
+
+    <dt class="col-sm-3">Téléphone</dt>
+    <dd class="col-sm-9">@Model.Telephone</dd>
+
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+
+</dl>
+
+<a asp-action="Edit"
+   asp-route-id="@Model.IdClient"
+   class="btn btn-primary">
+    Modifier
+</a>
+
+<a asp-action="Index" class="btn btn-secondary">
+    Retour à la liste
+</a>

@@ -1,0 +1,54 @@
+@model pharmacy_management_system.Models.Utilisateur
+
+@{
+    ViewData["Title"] = "Supprimer un utilisateur";
+}
+
+<h1>Supprimer un utilisateur</h1>
+
+<h4 class="text-danger">
+    Voulez-vous vraiment supprimer cet utilisateur ?
+</h4>
+
+<hr />
+
+<div asp-validation-summary="All"
+     class="text-danger"></div>
+
+<dl class="row">
+
+    <dt class="col-sm-3">Nom</dt>
+    <dd class="col-sm-9">@Model.Nom</dd>
+
+    <dt class="col-sm-3">Prénom</dt>
+    <dd class="col-sm-9">@Model.Prenom</dd>
+
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+
+    <dt class="col-sm-3">Téléphone</dt>
+    <dd class="col-sm-9">@Model.Telephone</dd>
+
+    <dt class="col-sm-3">Rôle</dt>
+    <dd class="col-sm-9">@Model.Role?.NomRole</dd>
+
+    <dt class="col-sm-3">Statut</dt>
+    <dd class="col-sm-9">@Model.Statut</dd>
+
+</dl>
+
+<form asp-action="Delete"
+      asp-route-id="@Model.IdUtilisateur"
+      method="post">
+
+    <input type="hidden" asp-for="IdUtilisateur" />
+
+    <button type="submit" class="btn btn-danger">
+        Supprimer
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Annuler
+    </a>
+
+</form>

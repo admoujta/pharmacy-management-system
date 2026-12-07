@@ -1,0 +1,336 @@
+﻿@model pharmacy_management_system.ViewModels.VenteViewModel
+@using pharmacy_management_system.Models
+@using System.Globalization
+
+@{
+    var lots = (IEnumerable<Lot>)ViewBag.Lots;
+}
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+<input type="hidden" asp-for="IdVente" />
+
+<div class="row">
+
+    <div class="col-md-4 mb-3">
+
+    <label class="form-label">
+        Utilisateur connecté
+    </label>
+
+    <input type="text"
+           class="form-control bg-light"
+           value="@ViewBag.UtilisateurConnecte"
+           readonly />
+
+    <small class="text-muted">
+        Identifié automatiquement par le système.
+    </small>
+
+</div>
+
+    <div class="col-md-4 mb-3">
+        <label asp-for="IdUtilisateur" class="form-label">
+            Utilisateur
+        </label>
+
+        <select asp-for="IdUtilisateur"
+                asp-items="ViewBag.IdUtilisateur"
+                class="form-select">
+            <option value="">Choisir un utilisateur</option>
+        </select>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <label asp-for="IdClient" class="form-label">
+            Client
+        </label>
+
+        <select asp-for="IdClient"
+                asp-items="ViewBag.IdClient"
+                class="form-select">
+            <option value="">Client anonyme</option>
+        </select>
+    </div>
+
+</div>
+
+<hr />
+
+<h4>Panier de vente</h4>
+
+<div class="table-responsive">
+    <table class="table table-bordered">
+
+        <thead>
+            <tr>
+                <th>Médicament / Lot</th>
+                <th>Stock disponible</th>
+                <th>Quantité</th>
+                <th>Prix unitaire</th>
+                <th>Sous-total</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="lignes">
+
+            @for (int i = 0; i < Model.Lignes.Count; i++)
+            {
+                <tr>
+                    <td>
+                        <select asp-for="Lignes[i].IdLot"
+                                class="form-select lot"
+                                required>
+
+                            <option value="">Choisir un lot</option>
+
+                            @foreach (var lot in lots)
+                            {
+                                <option value="@lot.IdLot"
+                                        data-stock="@lot.QuantiteStock"
+                                        data-prix="@lot.Medicament.PrixVente.ToString(CultureInfo.InvariantCulture)">
+                                    @lot.Medicament.Nom - @lot.NumeroLot
+                                </option>
+                            }
+
+                        </select>
+                    </td>
+
+                    <td class="stock">0</td>
+
+                    <td>
+                        <input asp-for="Lignes[i].Quantite"
+                               type="number"
+                               min="1"
+                               step="1"
+                               class="form-control quantite"
+                               required />
+                    </td>
+
+                    <td class="prix">0.00 DH</td>
+
+                    <td class="sous-total">0.00 DH</td>
+
+                    <td>
+                        <button type="button"
+                                class="btn btn-danger btn-sm supprimer">
+                            Supprimer
+                        </button>
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+    </table>
+</div>
+
+<button type="button"
+        id="ajouterLigne"
+        class="btn btn-outline-primary">
+    + Ajouter un article
+</button>
+
+<hr />
+
+<div id="erreurStock" class="alert alert-danger d-none">
+    Vérifiez les lots, les quantités et le stock disponible.
+</div>
+
+<div class="text-end">
+    <h3>
+        Total :
+        <span id="montantTotal" class="text-success">
+            0.00 DH
+        </span>
+    </h3>
+</div>
+
+<template id="ligneTemplate">
+    <tr>
+
+        <td>
+            <select class="form-select lot" required>
+
+                <option value="">Choisir un lot</option>
+
+                @foreach (var lot in lots)
+                {
+                    <option value="@lot.IdLot"
+                            data-stock="@lot.QuantiteStock"
+                            data-prix="@lot.Medicament.PrixVente.ToString(CultureInfo.InvariantCulture)">
+                        @lot.Medicament.Nom - @lot.NumeroLot
+                    </option>
+                }
+
+            </select>
+        </td>
+
+        <td class="stock">0</td>
+
+        <td>
+            <input type="number"
+                   min="1"
+                   step="1"
+                   value="1"
+                   class="form-control quantite"
+                   required />
+        </td>
+
+        <td class="prix">0.00 DH</td>
+
+        <td class="sous-total">0.00 DH</td>
+
+        <td>
+            <button type="button"
+                    class="btn btn-danger btn-sm supprimer">
+                Supprimer
+            </button>
+        </td>
+
+    </tr>
+</template>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const lignes = document.getElementById("lignes");
+        const template = document.getElementById("ligneTemplate");
+        const formulaire = lignes.closest("form");
+
+        function actualiserIndices() {
+
+            lignes.querySelectorAll("tr").forEach((ligne, index) => {
+
+                const lot = ligne.querySelector(".lot");
+                const quantite = ligne.querySelector(".quantite");
+
+                lot.name = `Lignes[${index}].IdLot`;
+                quantite.name = `Lignes[${index}].Quantite`;
+
+                lot.id = `Lignes_${index}__IdLot`;
+                quantite.id = `Lignes_${index}__Quantite`;
+            });
+        }
+
+        function calculerTotal() {
+
+            let total = 0;
+            let erreur = lignes.querySelectorAll("tr").length === 0;
+
+            const quantitesParLot = {};
+
+            lignes.querySelectorAll("tr").forEach(ligne => {
+
+                const select = ligne.querySelector(".lot");
+                const option = select.selectedOptions[0];
+
+                const idLot = select.value;
+                const stock = Number(option?.dataset.stock) || 0;
+                const prix = Number(option?.dataset.prix) || 0;
+
+                const quantite = Number(
+                    ligne.querySelector(".quantite").value
+                );
+
+                const sousTotal = quantite * prix;
+
+                ligne.querySelector(".stock").textContent = stock;
+
+                ligne.querySelector(".prix").textContent =
+                    prix.toFixed(2) + " DH";
+
+                ligne.querySelector(".sous-total").textContent =
+                    sousTotal.toFixed(2) + " DH";
+
+                ligne.classList.remove("table-danger");
+
+                if (!idLot ||
+                    !Number.isInteger(quantite) ||
+                    quantite <= 0 ||
+                    prix <= 0) {
+
+                    erreur = true;
+                    ligne.classList.add("table-danger");
+                }
+
+                if (idLot) {
+                    quantitesParLot[idLot] =
+                        (quantitesParLot[idLot] || 0) + quantite;
+                }
+
+                total += sousTotal;
+            });
+
+            // Vérifier la quantité totale demandée pour chaque lot.
+            lignes.querySelectorAll("tr").forEach(ligne => {
+
+                const select = ligne.querySelector(".lot");
+                const option = select.selectedOptions[0];
+
+                const stock = Number(option?.dataset.stock) || 0;
+
+                if (select.value &&
+                    quantitesParLot[select.value] > stock) {
+
+                    erreur = true;
+                    ligne.classList.add("table-danger");
+                }
+            });
+
+            document.getElementById("montantTotal").textContent =
+                total.toFixed(2) + " DH";
+
+            document.getElementById("erreurStock")
+                .classList.toggle("d-none", !erreur);
+
+            return !erreur;
+        }
+
+        document.getElementById("ajouterLigne")
+            .addEventListener("click", function () {
+
+                lignes.appendChild(
+                    template.content.cloneNode(true)
+                );
+
+                actualiserIndices();
+                calculerTotal();
+            });
+
+        lignes.addEventListener("click", function (event) {
+
+            if (event.target.classList.contains("supprimer")) {
+
+                if (lignes.querySelectorAll("tr").length <= 1) {
+                    alert("Conservez au moins un article.");
+                    return;
+                }
+
+                event.target.closest("tr").remove();
+
+                actualiserIndices();
+                calculerTotal();
+            }
+        });
+
+        lignes.addEventListener("input", calculerTotal);
+        lignes.addEventListener("change", calculerTotal);
+
+        formulaire.addEventListener("submit", function (event) {
+
+            actualiserIndices();
+
+            if (!calculerTotal()) {
+                event.preventDefault();
+            }
+        });
+
+        if (lignes.querySelectorAll("tr").length === 0) {
+            lignes.appendChild(template.content.cloneNode(true));
+        }
+
+        actualiserIndices();
+        calculerTotal();
+    });
+</script>

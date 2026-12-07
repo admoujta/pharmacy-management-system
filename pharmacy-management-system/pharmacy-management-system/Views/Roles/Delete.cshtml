@@ -1,0 +1,44 @@
+@model pharmacy_management_system.Models.Role
+
+@{
+    ViewData["Title"] = "Supprimer un rôle";
+}
+
+<h1>Supprimer un rôle</h1>
+
+<h4 class="text-danger">
+    Voulez-vous vraiment supprimer ce rôle ?
+</h4>
+
+<hr />
+
+<div asp-validation-summary="All"
+     class="text-danger"></div>
+
+<div>
+    <dl class="row">
+
+        <dt class="col-sm-3">Nom du rôle</dt>
+        <dd class="col-sm-9">@Model.NomRole</dd>
+
+        <dt class="col-sm-3">Description</dt>
+        <dd class="col-sm-9">@Model.Description</dd>
+
+    </dl>
+
+    <form asp-action="Delete"
+          asp-route-id="@Model.IdRole"
+          method="post">
+
+        <input type="hidden" asp-for="IdRole" />
+
+        <button type="submit" class="btn btn-danger">
+            Supprimer
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Annuler
+        </a>
+
+    </form>
+</div>

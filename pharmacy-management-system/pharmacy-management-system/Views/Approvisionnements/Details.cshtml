@@ -1,0 +1,141 @@
+@model pharmacy_management_system.Models.Approvisionnement
+
+@{
+    ViewData["Title"] = "Détails de l'approvisionnement";
+}
+
+<h1>Détails de l'approvisionnement</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<hr />
+
+<dl class="row">
+
+    <dt class="col-sm-3">Référence</dt>
+    <dd class="col-sm-9">APP-@Model.IdApprovisionnement</dd>
+
+    <dt class="col-sm-3">Date</dt>
+    <dd class="col-sm-9">
+        @Model.DateApprovisionnement.ToString("dd/MM/yyyy")
+    </dd>
+
+    <dt class="col-sm-3">Fournisseur</dt>
+    <dd class="col-sm-9">@Model.Fournisseur?.Nom</dd>
+
+    <dt class="col-sm-3">Utilisateur</dt>
+    <dd class="col-sm-9">
+        @Model.Utilisateur?.Nom
+        @Model.Utilisateur?.Prenom
+    </dd>
+
+    <dt class="col-sm-3">Statut</dt>
+
+    <dd class="col-sm-9">
+
+        @if (Model.Statut == "Valide")
+        {
+            <span class="badge bg-success">Validé</span>
+        }
+        else
+        {
+            <span class="badge bg-warning text-dark">
+                En attente
+            </span>
+        }
+
+    </dd>
+
+</dl>
+
+<hr />
+
+<h4>Lignes d'approvisionnement</h4>
+
+<table class="table table-bordered table-striped">
+
+    <thead>
+        <tr>
+            <th>Lot</th>
+            <th>Médicament</th>
+            <th>Quantité</th>
+            <th>Prix d'achat</th>
+            <th>Sous-total</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @foreach (var ligne in Model.Lignes)
+        {
+            <tr>
+                <td>@ligne.Lot?.NumeroLot</td>
+
+                <td>@ligne.Lot?.Medicament?.Nom</td>
+
+                <td>@ligne.Quantite</td>
+
+                <td>@ligne.PrixAchat.ToString("N2") DH</td>
+
+                <td>
+                    @ligne.CalculerSousTotal().ToString("N2") DH
+                </td>
+            </tr>
+        }
+
+    </tbody>
+
+</table>
+
+<div class="text-end">
+
+    <h3 class="text-success">
+        Total : @Model.CalculerTotal().ToString("N2") DH
+    </h3>
+
+</div>
+
+<hr />
+
+@if (Model.Statut == "En attente")
+{
+    <form asp-action="Valider"
+          asp-route-id="@Model.IdApprovisionnement"
+          method="post"
+          class="d-inline"
+          onsubmit="return confirm('Confirmer la validation et la mise à jour du stock ?');">
+
+        <button type="submit" class="btn btn-success">
+            Valider l'approvisionnement
+        </button>
+
+    </form>
+
+    <a asp-action="Edit"
+       asp-route-id="@Model.IdApprovisionnement"
+       class="btn btn-primary">
+        Modifier
+    </a>
+
+    <a asp-action="Delete"
+       asp-route-id="@Model.IdApprovisionnement"
+       class="btn btn-danger">
+        Supprimer
+    </a>
+}
+
+<a asp-action="Index" class="btn btn-secondary">
+    Retour à la liste
+</a>

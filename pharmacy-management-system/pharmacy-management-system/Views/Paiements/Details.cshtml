@@ -1,0 +1,184 @@
+@model pharmacy_management_system.Models.Paiement
+
+@{
+    ViewData["Title"] = "Détails du paiement";
+
+    decimal montantPaye = (decimal)ViewBag.MontantPaye;
+
+    decimal reste = (decimal)ViewBag.ResteAPayer;
+}
+
+<h1>Détails du paiement</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<hr />
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header bg-success text-white">
+        Paiement PAY-@Model.IdPaiement
+    </div>
+
+    <div class="card-body">
+
+        <dl class="row">
+
+            <dt class="col-sm-4">Référence de vente</dt>
+            <dd class="col-sm-8">VTE-@Model.IdVente</dd>
+
+            <dt class="col-sm-4">Date du paiement</dt>
+            <dd class="col-sm-8">
+
+                @Model.DatePaiement.ToString("dd/MM/yyyy HH:mm")
+
+            </dd>
+
+            <dt class="col-sm-4">Client</dt>
+            <dd class="col-sm-8">
+
+                @if (Model.Vente.Client == null)
+                {
+                    <span>Client anonyme</span>
+                }
+                else
+                {
+                    @Model.Vente.Client.Nom
+                    @Model.Vente.Client.Prenom
+                }
+
+            </dd>
+
+            <dt class="col-sm-4">Mode de paiement</dt>
+            <dd class="col-sm-8">
+
+                @(Model.ModePaiement == "Especes"
+                    ? "Espèces"
+                    : Model.ModePaiement)
+
+            </dd>
+
+            <dt class="col-sm-4">Montant du paiement</dt>
+            <dd class="col-sm-8 text-success fw-bold">
+
+                @Model.Montant.ToString("N2") DH
+
+            </dd>
+
+        </dl>
+
+    </div>
+
+</div>
+
+<h4>Situation actuelle de la vente</h4>
+
+<div class="row mb-4">
+
+    <div class="col-md-4">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <h6>Total vente</h6>
+
+                <h3>
+                    @Model.Vente.MontantTotal.ToString("N2") DH
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <h6>Total payé</h6>
+
+                <h3 class="text-success">
+                    @montantPaye.ToString("N2") DH
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <h6>Reste à payer</h6>
+
+                <h3 class="text-danger">
+                    @reste.ToString("N2") DH
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@if (reste == 0)
+{
+    <div class="alert alert-success">
+
+        Cette vente est intégralement payée.
+
+    </div>
+}
+else if (reste > 0)
+{
+    <div class="alert alert-warning">
+
+        Cette vente est partiellement payée.
+
+    </div>
+
+    <a asp-action="Create"
+       asp-route-idVente="@Model.IdVente"
+       class="btn btn-success">
+
+        Ajouter un paiement
+
+    </a>
+}
+else
+{
+    <div class="alert alert-danger">
+        Anomalie : le total payé dépasse le montant de la vente.
+    </div>
+}
+
+<a asp-controller="Ventes"
+   asp-action="Details"
+   asp-route-id="@Model.IdVente"
+   class="btn btn-primary">
+
+    Consulter la vente
+
+</a>
+
+<a asp-action="Index"
+   class="btn btn-secondary">
+
+    Retour à la liste
+
+</a>

@@ -1,0 +1,260 @@
+﻿@model pharmacy_management_system.ViewModels.ApprovisionnementViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+<input type="hidden" asp-for="IdApprovisionnement" />
+
+<div class="row">
+
+    <div class="col-md-4 mb-3">
+        <label asp-for="DateApprovisionnement"
+               class="form-label">Date</label>
+
+        <input asp-for="DateApprovisionnement"
+               type="date"
+               class="form-control" />
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <label asp-for="IdFournisseur"
+               class="form-label">Fournisseur</label>
+
+        <select asp-for="IdFournisseur"
+                asp-items="ViewBag.IdFournisseur"
+                class="form-select">
+            <option value="">Choisir un fournisseur</option>
+        </select>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <label asp-for="IdUtilisateur"
+               class="form-label">Utilisateur</label>
+
+        <select asp-for="IdUtilisateur"
+                asp-items="ViewBag.IdUtilisateur"
+                class="form-select">
+            <option value="">Choisir un utilisateur</option>
+        </select>
+    </div>
+
+</div>
+
+<hr />
+
+<h4>Lignes d'approvisionnement</h4>
+
+<div class="table-responsive">
+
+    <table class="table table-bordered">
+
+        <thead>
+            <tr>
+                <th>Lot / Médicament</th>
+                <th>Quantité</th>
+                <th>Prix d'achat (DH)</th>
+                <th>Sous-total</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="lignes">
+
+            @for (int i = 0; i < Model.Lignes.Count; i++)
+            {
+                <tr>
+
+                    <td>
+                        <select asp-for="Lignes[i].IdLot"
+                                asp-items="ViewBag.Lots"
+                                class="form-select lot">
+                            <option value="">Choisir un lot</option>
+                        </select>
+                    </td>
+
+                    <td>
+                        <input asp-for="Lignes[i].Quantite"
+                               type="number"
+                               min="1"
+                               class="form-control quantite" />
+                    </td>
+
+                    <td>
+                        <input asp-for="Lignes[i].PrixAchat"
+                               type="number"
+                               min="0.01"
+                               step="0.01"
+                               class="form-control prix" />
+                    </td>
+
+                    <td class="sous-total">0.00 DH</td>
+
+                    <td>
+                        <button type="button"
+                                class="btn btn-danger btn-sm supprimer">
+                            Supprimer
+                        </button>
+                    </td>
+
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<button type="button"
+        id="ajouterLigne"
+        class="btn btn-outline-primary">
+    + Ajouter une ligne
+</button>
+
+<hr />
+
+<div class="text-end">
+    <h4>
+        Total :
+        <span id="montantTotal" class="text-success">
+            0.00 DH
+        </span>
+    </h4>
+</div>
+
+<template id="ligneTemplate">
+
+    <tr>
+        <td>
+            <select class="form-select lot" required>
+                <option value="">Choisir un lot</option>
+
+                @foreach (var lot in
+                    (IEnumerable<SelectListItem>)ViewBag.Lots)
+                {
+                    <option value="@lot.Value">
+                        @lot.Text
+                    </option>
+                }
+
+            </select>
+        </td>
+
+        <td>
+            <input type="number"
+                   class="form-control quantite"
+                   min="1"
+                   value="1"
+                   required />
+        </td>
+
+        <td>
+            <input type="number"
+                   class="form-control prix"
+                   min="0.01"
+                   step="0.01"
+                   value="0"
+                   required />
+        </td>
+
+        <td class="sous-total">0.00 DH</td>
+
+        <td>
+            <button type="button"
+                    class="btn btn-danger btn-sm supprimer">
+                Supprimer
+            </button>
+        </td>
+    </tr>
+
+</template>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const lignes = document.getElementById("lignes");
+        const template = document.getElementById("ligneTemplate");
+
+        function actualiserIndices() {
+
+            lignes.querySelectorAll("tr").forEach((ligne, index) => {
+
+                ligne.querySelector(".lot").name =
+                    `Lignes[${index}].IdLot`;
+
+                ligne.querySelector(".quantite").name =
+                    `Lignes[${index}].Quantite`;
+
+                ligne.querySelector(".prix").name =
+                    `Lignes[${index}].PrixAchat`;
+
+                ligne.querySelector(".lot").id =
+                    `Lignes_${index}__IdLot`;
+
+                ligne.querySelector(".quantite").id =
+                    `Lignes_${index}__Quantite`;
+
+                ligne.querySelector(".prix").id =
+                    `Lignes_${index}__PrixAchat`;
+            });
+        }
+
+        function calculerTotal() {
+
+            let total = 0;
+
+            lignes.querySelectorAll("tr").forEach(ligne => {
+
+                const quantite = parseFloat(
+                    ligne.querySelector(".quantite").value
+                ) || 0;
+
+                const prix = parseFloat(
+                    ligne.querySelector(".prix").value
+                ) || 0;
+
+                const sousTotal = quantite * prix;
+
+                ligne.querySelector(".sous-total").textContent =
+                    sousTotal.toFixed(2) + " DH";
+
+                total += sousTotal;
+            });
+
+            document.getElementById("montantTotal").textContent =
+                total.toFixed(2) + " DH";
+        }
+
+        document.getElementById("ajouterLigne")
+            .addEventListener("click", function () {
+
+                lignes.appendChild(
+                    template.content.cloneNode(true)
+                );
+
+                actualiserIndices();
+                calculerTotal();
+            });
+
+        lignes.addEventListener("click", function (event) {
+
+            if (event.target.classList.contains("supprimer")) {
+
+                if (lignes.querySelectorAll("tr").length <= 1) {
+                    alert("Vous devez conserver au moins une ligne.");
+                    return;
+                }
+
+                event.target.closest("tr").remove();
+
+                actualiserIndices();
+                calculerTotal();
+            }
+        });
+
+        lignes.addEventListener("input", calculerTotal);
+
+        actualiserIndices();
+        calculerTotal();
+    });
+</script>

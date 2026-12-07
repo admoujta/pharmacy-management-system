@@ -1,0 +1,308 @@
+@model pharmacy_management_system.ViewModels.PaiementViewModel
+@using pharmacy_management_system.ViewModels
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Nouveau paiement";
+
+    var ventes =
+        (IEnumerable<VentePaiementOption>)ViewBag.Ventes;
+}
+
+<h1>Nouveau paiement</h1>
+
+<p class="text-muted">
+    Enregistrer un encaissement pour une vente validée.
+</p>
+
+<hr />
+
+@if (!ventes.Any())
+{
+    <div class="alert alert-info">
+        Aucune vente en attente de paiement.
+    </div>
+
+    <a asp-controller="Ventes"
+       asp-action="Index"
+       class="btn btn-primary">
+        Consulter les ventes
+    </a>
+}
+else
+{
+    <form asp-action="Create" method="post">
+
+        <div asp-validation-summary="All"
+             class="text-danger"></div>
+
+        <div class="mb-3">
+
+            <label asp-for="IdVente" class="form-label">
+                Vente
+            </label>
+
+            <select asp-for="IdVente"
+                    id="vente"
+                    class="form-select"
+                    required>
+
+                <option value="">Choisir une vente</option>
+
+                @foreach (var vente in ventes)
+                {
+                    <option value="@vente.IdVente"
+                            data-total="@vente.Total.ToString(CultureInfo.InvariantCulture)"
+                            data-paye="@vente.Paye.ToString(CultureInfo.InvariantCulture)"
+                            data-reste="@vente.Reste.ToString(CultureInfo.InvariantCulture)">
+
+                        VTE-@vente.IdVente -
+                        @vente.Client -
+                        Reste : @vente.Reste.ToString("N2") DH
+
+                    </option>
+                }
+
+            </select>
+
+            <span asp-validation-for="IdVente"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="row mb-4">
+
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <h6>Montant total</h6>
+
+                        <h3 id="total">0.00 DH</h3>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <h6>Déjà payé</h6>
+
+                        <h3 id="paye" class="text-success">
+                            0.00 DH
+                        </h3>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <h6>Reste à payer</h6>
+
+                        <h3 id="reste" class="text-danger">
+                            0.00 DH
+                        </h3>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="progress mb-4" style="height: 20px;">
+
+            <div id="progression"
+                 class="progress-bar bg-success"
+                 style="width: 0%;">
+                0 %
+            </div>
+
+        </div>
+
+        <div class="mb-3">
+
+            <label asp-for="Montant" class="form-label">
+                Montant du paiement (DH)
+            </label>
+
+            <div class="input-group">
+
+                <input asp-for="Montant"
+                       id="montant"
+                       type="number"
+                       min="0.01"
+                       step="0.01"
+                       class="form-control"
+                       required />
+
+                <button type="button"
+                        id="payerTotal"
+                        class="btn btn-outline-success">
+                    Payer le reste
+                </button>
+
+            </div>
+
+            <span asp-validation-for="Montant"
+                  class="text-danger"></span>
+
+        </div>
+
+        <div class="mb-3">
+
+            <label asp-for="ModePaiement" class="form-label">
+                Mode de paiement
+            </label>
+
+            <select asp-for="ModePaiement"
+                    class="form-select"
+                    required>
+
+                <option value="">Choisir un mode</option>
+                <option value="Especes">Espèces</option>
+                <option value="Carte">Carte bancaire</option>
+                <option value="Virement">Virement bancaire</option>
+
+            </select>
+
+            <span asp-validation-for="ModePaiement"
+                  class="text-danger"></span>
+
+        </div>
+
+        <div id="erreurMontant"
+             class="alert alert-danger d-none">
+
+            Le montant est invalide ou dépasse le reste à payer.
+
+        </div>
+
+        <button type="submit"
+                id="enregistrer"
+                class="btn btn-success">
+
+            Enregistrer le paiement
+
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Annuler
+        </a>
+
+    </form>
+}
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const vente = document.getElementById("vente");
+
+            if (!vente) return;
+
+            const montant = document.getElementById("montant");
+            const enregistrer = document.getElementById("enregistrer");
+
+            let reste = 0;
+
+            function verifierMontant() {
+
+                const valeur = Number(montant.value);
+
+                const valide =
+                    vente.value !== "" &&
+                    Number.isFinite(valeur) &&
+                    valeur > 0 &&
+                    valeur <= reste;
+
+                document.getElementById("erreurMontant")
+                    .classList.toggle("d-none", valide);
+
+                enregistrer.disabled = !valide;
+
+                return valide;
+            }
+
+            function actualiserVente(remplirMontant) {
+
+                const option = vente.selectedOptions[0];
+
+                const total =
+                    Number(option?.dataset.total) || 0;
+
+                const paye =
+                    Number(option?.dataset.paye) || 0;
+
+                reste =
+                    Number(option?.dataset.reste) || 0;
+
+                document.getElementById("total").textContent =
+                    total.toFixed(2) + " DH";
+
+                document.getElementById("paye").textContent =
+                    paye.toFixed(2) + " DH";
+
+                document.getElementById("reste").textContent =
+                    reste.toFixed(2) + " DH";
+
+                const pourcentage =
+                    total > 0 ? paye / total * 100 : 0;
+
+                const progression =
+                    document.getElementById("progression");
+
+                progression.style.width =
+                    pourcentage + "%";
+
+                progression.textContent =
+                    pourcentage.toFixed(0) + " %";
+
+                montant.max = reste.toFixed(2);
+
+                if (remplirMontant) {
+                    montant.value = reste.toFixed(2);
+                }
+
+                verifierMontant();
+            }
+
+            vente.addEventListener("change", function () {
+                actualiserVente(true);
+            });
+
+            montant.addEventListener("input", verifierMontant);
+
+            document.getElementById("payerTotal")
+                .addEventListener("click", function () {
+
+                    montant.value = reste.toFixed(2);
+
+                    verifierMontant();
+                });
+
+            vente.closest("form")
+                .addEventListener("submit", function (event) {
+
+                    if (!verifierMontant()) {
+                        event.preventDefault();
+                        return;
+                    }
+
+                    if (!confirm("Confirmer ce paiement ?")) {
+                        event.preventDefault();
+                    }
+                });
+
+            actualiserVente(false);
+        });
+    </script>
+}

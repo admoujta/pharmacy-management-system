@@ -1,0 +1,74 @@
+@model pharmacy_management_system.Models.Vente
+
+@{
+    ViewData["Title"] = "Supprimer une vente";
+}
+
+<h1>Supprimer une vente</h1>
+
+<div class="alert alert-warning">
+    Voulez-vous vraiment supprimer cette vente ?
+</div>
+
+<hr />
+
+<div asp-validation-summary="All"
+     class="text-danger"></div>
+
+<dl class="row">
+
+    <dt class="col-sm-3">Référence</dt>
+    <dd class="col-sm-9">VTE-@Model.IdVente</dd>
+
+    <dt class="col-sm-3">Date</dt>
+    <dd class="col-sm-9">
+        @Model.DateVente.ToString("dd/MM/yyyy")
+    </dd>
+
+    <dt class="col-sm-3">Client</dt>
+
+    <dd class="col-sm-9">
+
+        @if (Model.Client == null)
+        {
+            <span>Client anonyme</span>
+        }
+        else
+        {
+            @Model.Client.Nom
+            @Model.Client.Prenom
+        }
+
+    </dd>
+
+    <dt class="col-sm-3">Nombre de lignes</dt>
+    <dd class="col-sm-9">@Model.Lignes.Count</dd>
+
+    <dt class="col-sm-3">Montant total</dt>
+    <dd class="col-sm-9">
+        @Model.MontantTotal.ToString("N2") DH
+    </dd>
+
+    <dt class="col-sm-3">Statut</dt>
+    <dd class="col-sm-9">@Model.Statut</dd>
+
+</dl>
+
+<form asp-action="Delete"
+      asp-route-id="@Model.IdVente"
+      method="post">
+
+    <input type="hidden" asp-for="IdVente" />
+
+    @if (Model.Statut == "En attente")
+    {
+        <button type="submit" class="btn btn-danger">
+            Confirmer la suppression
+        </button>
+    }
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Annuler
+    </a>
+
+</form>

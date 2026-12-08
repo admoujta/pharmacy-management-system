@@ -1,0 +1,51 @@
+@using pharmacy_management_system.Security
+@{
+    var admin = User.IsInRole(RoleNames.Administrateur);
+    var stock = admin || User.IsInRole(RoleNames.Pharmacien);
+    var sections = new (string Title, (string Controller, string Action, string Text, string Icon, string? Filter)[] Items)[]
+    {
+        ("Général", [("Home", "Index", "Tableau de bord", "grid-1x2", null), ("Home", "Notifications", "Notifications", "bell", null)]),
+        ("Inventaire", stock ? [
+            ("Medicaments", "Index", "Médicaments", "capsule", null), ("Categories", "Index", "Catégories", "tags", null),
+            ("Lots", "Index", "Lots et stocks", "boxes", null), ("Medicaments", "Index", "Alertes de stock", "exclamation-diamond", "alertes"),
+            ("Lots", "Index", "Alertes de péremption", "calendar2-event", "30")] : []),
+        ("Achats", stock ? [("Fournisseurs", "Index", "Fournisseurs", "truck", null),
+            ("Approvisionnements", "Index", "Approvisionnements", "box-arrow-in-down", null)] : []),
+        ("Commerce", [("Ventes", "Index", "Ventes", "bag-check", null), ("Paiements", "Index", "Paiements", "wallet2", null),
+            ("Clients", "Index", "Clients", "people", null)]),
+        ("Administration", admin ? [("Utilisateurs", "Index", "Utilisateurs", "person-gear", null), ("Roles", "Index", "Rôles", "shield-check", null)] : []),
+        ("Compte", [("Account", "Profile", "Mon profil", "person", null), ("Account", "ChangePassword", "Changer le mot de passe", "key", null)])
+    };
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var filter = Context.Request.Query["filtre"].ToString();
+}
+<aside class="sidebar" id="sidebar" aria-label="Menu principal">
+    <div class="sidebar-head">
+        <a class="brand" asp-controller="Home" asp-action="Index" aria-label="Pharmacie Nova, tableau de bord"><partial name="_Brand" /></a>
+        <button type="button" class="icon-button drawer-close" aria-label="Fermer le menu"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <nav class="side-nav">
+        @foreach (var section in sections.Where(section => section.Items.Length > 0))
+        {
+            <div class="nav-section">
+                <div class="nav-label">@section.Title</div>
+                @foreach (var item in section.Items)
+                {
+                    var active = controller == item.Controller && (controller is not ("Home" or "Account") || action == item.Action)
+                        && (item.Filter == "30" ? filter.Length > 0 : filter == (item.Filter ?? ""));
+                    <a class="side-link @(active ? "active" : null)" title="@item.Text" aria-label="@item.Text" aria-current="@(active ? "page" : null)"
+                       asp-controller="@item.Controller" asp-action="@item.Action" asp-route-filtre="@item.Filter">
+                        <i class="bi bi-@item.Icon" aria-hidden="true"></i><span>@item.Text</span>
+                    </a>
+                }
+                @if (section.Title == "Compte")
+                {
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button class="side-link" title="Déconnexion" aria-label="Déconnexion" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Déconnexion</span></button>
+                    </form>
+                }
+            </div>
+        }
+    </nav>
+</aside>

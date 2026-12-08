@@ -156,9 +156,7 @@ C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\scopedcss\Views\Shared\_Layout.cshtml.rz.scp.css
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\scopedcss\bundle\pharmacy-management-system.styles.css
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\scopedcss\projectbundle\pharmacy-management-system.bundle.scp.css
-C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\compressed\og471spfk0-{0}-b9sayid5wm-b9sayid5wm.gz
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\compressed\rqn9wkb5ez-{0}-61n19gt1b8-61n19gt1b8.gz
-C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\compressed\1gv0an236h-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\compressed\lpzwew5xxo-{0}-bqjiyaj88i-bqjiyaj88i.gz
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\compressed\fpxemfiq70-{0}-c2jlpeoesf-c2jlpeoesf.gz
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\compressed\6vbgpwvcmn-{0}-erw9l3u2r3-erw9l3u2r3.gz
@@ -225,10 +223,11 @@ C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\staticwebassets.development.json
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\staticwebassets.build.endpoints.json
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\swae.build.ex.cache
-C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\pharmacy.615E895F.Up2Date
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\pharmacy-management-system.dll
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\refint\pharmacy-management-system.dll
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\pharmacy-management-system.pdb
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\pharmacy-management-system.genruntimeconfig.cache
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\ref\pharmacy-management-system.dll
+C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\compressed\og471spfk0-{0}-0tv2k4a2ud-0tv2k4a2ud.gz
+C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\compressed\1gv0an236h-{0}-zv484ajvf6-zv484ajvf6.gz

@@ -1,0 +1,18 @@
+@model (string Title, string Controller, IReadOnlyList<pharmacy_management_system.ViewModels.DashboardTransaction> Items)
+<article class="panel">
+    <header class="panel-head panel-heading-inline"><h2>@Model.Title</h2><a asp-controller="@Model.Controller" asp-action="Index">Tout voir <i class="bi bi-arrow-right"></i></a></header>
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty-state"><i class="bi bi-inbox" aria-hidden="true"></i><p>Aucune transaction récente.</p></div>
+    }
+    <div class="activity-list">
+        @foreach (var item in Model.Items)
+        {
+            <a asp-controller="@Model.Controller" asp-action="Details" asp-route-id="@item.Id">
+                <span class="metric-icon mint"><i class="bi @(Model.Controller == "Ventes" ? "bi-bag-check" : "bi-truck")" aria-hidden="true"></i></span>
+                <div><strong>@item.Tiers</strong><small>#@item.Id · @item.Date.ToString("dd/MM/yyyy") · @(item.Statut == "Valide" ? "Validé" : item.Statut)</small></div>
+                <b>@item.Montant.ToString("N2") MAD</b>
+            </a>
+        }
+    </div>
+</article>

@@ -1,8 +1,122 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@using System.Text.Json
+@model pharmacy_management_system.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Tableau de bord";
+    var period = Model.Period;
+    var presets = new (string Value, string Label)[] { ("1", "Aujourd’hui"), ("7", "7 jours"), ("14", "14 jours"), ("30", "30 jours") };
+    var metrics = new (string Title, string Value, string Detail, string Icon, string Tone)[]
+    {
+        ("CA cette semaine", $"{Model.VentesSemaine:N2} MAD", "Depuis lundi", "calendar-week", "mint"),
+        ("CA ce mois", $"{Model.VentesMois:N2} MAD", "Mois en cours", "graph-up-arrow", "mint"),
+        ("Paiements collectés", $"{Model.PaiementsCollectes:N2} MAD", "Sur la période", "wallet2", "blue"),
+        ("Reste à recevoir", $"{Model.ResteARecevoir:N2} MAD", "Tous les soldes ouverts", "hourglass-split", "amber"),
+        ("Médicaments", $"{Model.NombreMedicaments:N0}", "Références au catalogue", "capsule", "mint"),
+        ("Stock disponible", $"{Model.StockDisponible:N0}", "Unités non périmées", "boxes", "mint"),
+        ("Clients", $"{Model.NombreClients:N0}", "Clients enregistrés", "people", "blue"),
+        ("Stocks faibles", $"{Model.StockFaible:N0}", "Au seuil d’alerte", "exclamation-diamond", "amber"),
+        ("Ruptures de stock", $"{Model.Ruptures:N0}", "Références indisponibles", "box-seam", "red"),
+        ("Lots à surveiller", $"{Model.Expirations30 + Model.Expirations60 + Model.Expirations90:N0}", "Péremption dans les 90 jours", "calendar2-event", "amber")
+    };
+    var charts = new[]
+    {
+        new { Title = "Évolution du chiffre d’affaires", Desc = "Ventes validées, en MAD", Type = "line", Labels = Model.VentesParJour.Select(day => day.Libelle).ToArray(), Values = Model.VentesParJour.Select(day => day.Montant).ToArray() },
+        new { Title = "Évolution des ventes", Desc = "Nombre de ventes validées", Type = "bar", Labels = Model.VentesParJour.Select(day => day.Libelle).ToArray(), Values = Model.VentesParJour.Select(day => (decimal)day.Ventes).ToArray() },
+        new { Title = "Chiffre d’affaires par catégorie", Desc = "Montants des lignes de vente, en MAD", Type = "horizontal", Labels = Model.RevenusParCategorie.Select(item => item.Libelle).ToArray(), Values = Model.RevenusParCategorie.Select(item => item.Valeur).ToArray() },
+        new { Title = "Médicaments les plus vendus", Desc = "Quantités vendues", Type = "horizontal", Labels = Model.MeilleuresVentes.Select(item => item.Libelle).ToArray(), Values = Model.MeilleuresVentes.Select(item => item.Valeur).ToArray() },
+        new { Title = "Modes de paiement", Desc = "Montants encaissés, en MAD", Type = "doughnut", Labels = Model.ModesPaiement.Select(item => item.Libelle).ToArray(), Values = Model.ModesPaiement.Select(item => item.Valeur).ToArray() },
+        new { Title = "État des stocks", Desc = "Situation actuelle des références", Type = "doughnut", Labels = new[] { "Disponible", "Stock faible", "Rupture" }, Values = new[] { (decimal)(Model.NombreMedicaments - Model.StockFaible - Model.Ruptures), (decimal)Model.StockFaible, (decimal)Model.Ruptures } }
+    };
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<header class="page-heading">
+    <div><h1>Tableau de bord</h1><p>Suivez les ventes, les encaissements et le stock de l’officine.</p></div>
+    <a class="btn btn-primary" asp-controller="Ventes" asp-action="Create"><i class="bi bi-plus-lg"></i> Nouvelle vente</a>
+</header>
+<section class="dashboard-hero" aria-label="Chiffre d’affaires aujourd’hui">
+    <div class="hero-content">
+        <div class="hero-label"><i class="bi bi-graph-up-arrow"></i> Chiffre d’affaires aujourd’hui</div>
+        <div class="hero-amount">@Model.VentesJour.ToString("N2") <small>MAD</small></div>
+        <span>Ventes validées · @DateTime.Today.ToString("dddd d MMMM yyyy")</span>
+    </div>
+    <div class="hero-motif" aria-hidden="true"></div>
+</section>
+<section class="metric-grid" aria-label="Indicateurs">
+    @foreach (var item in metrics)
+    {
+        <article class="metric-card">
+            <span class="metric-icon @item.Tone"><i class="bi bi-@item.Icon" aria-hidden="true"></i></span>
+            <div><h2>@item.Title</h2><strong>@item.Value</strong><small>@item.Detail</small></div>
+        </article>
+    }
+</section>
+<div class="analytics-heading">
+    <div><h2>Analyse de l’activité</h2><p>Du @period.Start.ToString("dd/MM/yyyy") au @period.End.ToString("dd/MM/yyyy")</p></div>
+    <div class="period-controls">
+        <nav class="segmented" aria-label="Période d’analyse">
+            @foreach (var preset in presets)
+            {
+                <a class="@(period.Key == preset.Value ? "selected" : null)" aria-current="@(period.Key == preset.Value ? "true" : null)"
+                   asp-action="Index" asp-route-periode="@preset.Value">@preset.Label</a>
+            }
+        </nav>
+        <details class="period-custom" open="@(period.Key == "personnalise" || period.Error != null)">
+            <summary class="btn btn-outline-secondary"><i class="bi bi-calendar3"></i> Personnaliser</summary>
+            <form asp-action="Index" method="get" class="period-form">
+                <input type="hidden" name="periode" value="personnalise" />
+                <label>Du <input class="form-control" type="date" name="debut" value="@period.Start.ToString("yyyy-MM-dd")" max="@DateTime.Today.ToString("yyyy-MM-dd")" required /></label>
+                <label>Au <input class="form-control" type="date" name="fin" value="@period.End.ToString("yyyy-MM-dd")" max="@DateTime.Today.ToString("yyyy-MM-dd")" required /></label>
+                <button class="btn btn-primary" type="submit">Appliquer</button>
+            </form>
+        </details>
+    </div>
 </div>
+@if (period.Error is not null)
+{
+    <div class="alert alert-warning" role="alert">@period.Error</div>
+}
+<section class="dashboard-grid" aria-label="Graphiques">
+    @foreach (var chart in charts)
+    {
+        <article class="panel chart-card">
+            <header class="panel-head"><h2>@chart.Title</h2><p>@chart.Desc</p></header>
+            @if (chart.Values.Any(value => value != 0))
+            {
+                <div class="chart-frame" style="--chart-height: @(chart.Type == "horizontal" ? Math.Max(220, Math.Min(720, chart.Labels.Length * 30 + 50)) : 240)px">
+                    <canvas data-chart="@JsonSerializer.Serialize(chart)" aria-hidden="true"></canvas>
+                </div>
+                <details class="chart-data">
+                    <summary>Consulter les données</summary>
+                    <div class="table-responsive"><table class="table"><thead><tr><th scope="col">Libellé</th><th scope="col">Valeur</th></tr></thead><tbody>
+                    @for (var i = 0; i < chart.Labels.Length; i++) { <tr><td>@chart.Labels[i]</td><td>@chart.Values[i].ToString("N2")</td></tr> }
+                    </tbody></table></div>
+                </details>
+            }
+            else
+            {
+                <div class="empty-state"><i class="bi bi-bar-chart" aria-hidden="true"></i><p>Aucune donnée à afficher.</p></div>
+            }
+        </article>
+    }
+</section>
+<section class="dashboard-grid dashboard-activity" aria-label="Activité récente et alertes">
+    <partial name="_RecentTransactions" model='("Ventes récentes", "Ventes", Model.VentesRecentes)' />
+    @if (Model.GestionStock)
+    {
+        <partial name="_RecentTransactions" model='("Approvisionnements récents", "Approvisionnements", Model.ApprovisionnementsRecents)' />
+        <article class="panel dashboard-alerts">
+            <header class="panel-head panel-heading-inline"><div><h2>Alertes prioritaires</h2><p>@Model.LotsPerimes lot(s) périmé(s) avec stock</p></div>
+                <a asp-action="Notifications">Toutes les alertes <i class="bi bi-arrow-right"></i></a>
+            </header>
+            <div class="expiry-bands">
+                @foreach (var band in new[] { (30, "0–30 jours", Model.Expirations30), (60, "31–60 jours", Model.Expirations60), (90, "61–90 jours", Model.Expirations90) })
+                {
+                    <a asp-controller="Lots" asp-action="Index" asp-route-filtre="@band.Item1"><strong>@band.Item3</strong><span>@band.Item2</span></a>
+                }
+            </div>
+            <partial name="_InventoryAlerts" model="Model.Alerts" />
+        </article>
+    }
+</section>
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.min.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

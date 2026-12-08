@@ -1,22 +1,26 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 using pharmacy_management_system.Models;
 using pharmacy_management_system.Data;
+using pharmacy_management_system.Security;
 
 namespace pharmacy_management_system.Controllers
 {
+    [Authorize(Roles = RoleNames.Administrateur)]
     public class UtilisateursController : Controller
     {
         private readonly ApplicationDbContext _context;
 
-        public UtilisateursController(ApplicationDbContext context)
+        public UtilisateursController(
+            ApplicationDbContext context)
         {
             _context = context;
         }
 
-        // GET: Utilisateurs
         public async Task<IActionResult> Index()
         {
             var utilisateurs = await _context.Utilisateurs
@@ -27,7 +31,6 @@ namespace pharmacy_management_system.Controllers
             return View(utilisateurs);
         }
 
-        // GET: Utilisateurs/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -35,7 +38,8 @@ namespace pharmacy_management_system.Controllers
 
             var utilisateur = await _context.Utilisateurs
                 .Include(u => u.Role)
-                .FirstOrDefaultAsync(u => u.IdUtilisateur == id);
+                .FirstOrDefaultAsync(u =>
+                    u.IdUtilisateur == id);
 
             if (utilisateur == null)
                 return NotFound();
@@ -43,7 +47,6 @@ namespace pharmacy_management_system.Controllers
             return View(utilisateur);
         }
 
-        // GET: Utilisateurs/Create
         public IActionResult Create()
         {
             ChargerRoles();
@@ -54,7 +57,6 @@ namespace pharmacy_management_system.Controllers
             });
         }
 
-        // POST: Utilisateurs/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
@@ -65,7 +67,10 @@ namespace pharmacy_management_system.Controllers
 
             if (ModelState.IsValid)
             {
+                utilisateur.PasswordHash = null;
+
                 _context.Utilisateurs.Add(utilisateur);
+
                 await _context.SaveChangesAsync();
 
                 return RedirectToAction(nameof(Index));
@@ -76,7 +81,6 @@ namespace pharmacy_management_system.Controllers
             return View(utilisateur);
         }
 
-        // GET: Utilisateurs/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -93,7 +97,6 @@ namespace pharmacy_management_system.Controllers
             return View(utilisateur);
         }
 
-        // POST: Utilisateurs/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
@@ -104,22 +107,56 @@ namespace pharmacy_management_system.Controllers
             if (id != utilisateur.IdUtilisateur)
                 return NotFound();
 
+            var utilisateurExistant =
+                await _context.Utilisateurs.FindAsync(id);
+
+            if (utilisateurExistant == null)
+                return NotFound();
+
             await ValiderUtilisateur(utilisateur);
+
+            // Protection du compte connecté
+            if (EstMonCompte(id))
+            {
+                if (utilisateur.Statut != "Actif")
+                {
+                    ModelState.AddModelError(
+                        nameof(Utilisateur.Statut),
+                        "Vous ne pouvez pas désactiver votre propre compte.");
+                }
+
+                if (utilisateur.IdRole !=
+                    utilisateurExistant.IdRole)
+                {
+                    ModelState.AddModelError(
+                        nameof(Utilisateur.IdRole),
+                        "Vous ne pouvez pas modifier votre propre rôle.");
+                }
+            }
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(utilisateur);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!UtilisateurExists(utilisateur.IdUtilisateur))
-                        return NotFound();
+                utilisateurExistant.Nom =
+                    utilisateur.Nom;
 
-                    throw;
-                }
+                utilisateurExistant.Prenom =
+                    utilisateur.Prenom;
+
+                utilisateurExistant.Email =
+                    utilisateur.Email;
+
+                utilisateurExistant.Telephone =
+                    utilisateur.Telephone;
+
+                utilisateurExistant.Statut =
+                    utilisateur.Statut;
+
+                utilisateurExistant.IdRole =
+                    utilisateur.IdRole;
+
+                // PasswordHash reste inchangé.
+
+                await _context.SaveChangesAsync();
 
                 return RedirectToAction(nameof(Index));
             }
@@ -129,15 +166,23 @@ namespace pharmacy_management_system.Controllers
             return View(utilisateur);
         }
 
-        // GET: Utilisateurs/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
                 return NotFound();
 
+            if (EstMonCompte(id.Value))
+            {
+                TempData["Error"] =
+                    "Vous ne pouvez pas supprimer votre propre compte.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
             var utilisateur = await _context.Utilisateurs
                 .Include(u => u.Role)
-                .FirstOrDefaultAsync(u => u.IdUtilisateur == id);
+                .FirstOrDefaultAsync(u =>
+                    u.IdUtilisateur == id);
 
             if (utilisateur == null)
                 return NotFound();
@@ -145,44 +190,60 @@ namespace pharmacy_management_system.Controllers
             return View(utilisateur);
         }
 
-        // POST: Utilisateurs/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed(
+            int id)
         {
             var utilisateur = await _context.Utilisateurs
                 .Include(u => u.Role)
-                .FirstOrDefaultAsync(u => u.IdUtilisateur == id);
+                .FirstOrDefaultAsync(u =>
+                    u.IdUtilisateur == id);
 
             if (utilisateur == null)
                 return NotFound();
 
-            bool utiliseDansVente = await _context.Ventes
-                .AnyAsync(v => v.IdUtilisateur == id);
+            if (EstMonCompte(id))
+            {
+                ModelState.AddModelError("",
+                    "Vous ne pouvez pas supprimer votre propre compte.");
+
+                return View("Delete", utilisateur);
+            }
+
+            bool utiliseDansVente =
+                await _context.Ventes.AnyAsync(v =>
+                    v.IdUtilisateur == id);
 
             bool utiliseDansApprovisionnement =
                 await _context.Approvisionnements
                     .AnyAsync(a => a.IdUtilisateur == id);
 
-            if (utiliseDansVente || utiliseDansApprovisionnement)
+            if (utiliseDansVente ||
+                utiliseDansApprovisionnement)
             {
                 ModelState.AddModelError("",
                     "Cet utilisateur possède des transactions. " +
-                    "Veuillez désactiver son compte au lieu de le supprimer.");
+                    "Veuillez désactiver son compte.");
 
                 return View("Delete", utilisateur);
             }
 
             _context.Utilisateurs.Remove(utilisateur);
+
             await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Index));
         }
 
-        private bool UtilisateurExists(int id)
+        private bool EstMonCompte(int id)
         {
-            return _context.Utilisateurs
-                .Any(u => u.IdUtilisateur == id);
+            var identifiant = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            return int.TryParse(
+                identifiant, out int idConnecte)
+                && idConnecte == id;
         }
 
         private void ChargerRoles(int? idRole = null)
@@ -194,9 +255,13 @@ namespace pharmacy_management_system.Controllers
                 idRole);
         }
 
-        private async Task ValiderUtilisateur(Utilisateur utilisateur)
+        private async Task ValiderUtilisateur(
+            Utilisateur utilisateur)
         {
             ModelState.Remove(nameof(Utilisateur.Role));
+
+            ModelState.Remove(
+                nameof(Utilisateur.PasswordHash));
 
             if (string.IsNullOrWhiteSpace(utilisateur.Nom))
             {
@@ -220,7 +285,8 @@ namespace pharmacy_management_system.Controllers
             }
 
             if (string.IsNullOrWhiteSpace(utilisateur.Email) ||
-                !new EmailAddressAttribute().IsValid(utilisateur.Email))
+                !new EmailAddressAttribute()
+                    .IsValid(utilisateur.Email))
             {
                 ModelState.AddModelError(
                     nameof(Utilisateur.Email),
@@ -231,10 +297,11 @@ namespace pharmacy_management_system.Controllers
                 utilisateur.Email = utilisateur.Email
                     .Trim().ToLowerInvariant();
 
-                bool emailExiste = await _context.Utilisateurs
-                    .AnyAsync(u =>
+                bool emailExiste =
+                    await _context.Utilisateurs.AnyAsync(u =>
                         u.Email.ToLower() == utilisateur.Email &&
-                        u.IdUtilisateur != utilisateur.IdUtilisateur);
+                        u.IdUtilisateur !=
+                            utilisateur.IdUtilisateur);
 
                 if (emailExiste)
                 {

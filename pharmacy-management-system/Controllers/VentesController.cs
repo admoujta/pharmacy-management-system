@@ -1,27 +1,33 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 using pharmacy_management_system.Models;
 using pharmacy_management_system.Data;
 using pharmacy_management_system.Services;
 using pharmacy_management_system.ViewModels;
+using pharmacy_management_system.Security;
 
 namespace pharmacy_management_system.Controllers
 {
+    [Authorize(Roles = RoleNames.GestionCommerciale)]
     public class VentesController : Controller
     {
         private readonly ApplicationDbContext _context;
         private readonly VenteService _service;
+        private readonly CurrentUserService _currentUser;
 
         public VentesController(
             ApplicationDbContext context,
-            VenteService service)
+            VenteService service,
+            CurrentUserService currentUser)
         {
             _context = context;
             _service = service;
+            _currentUser = currentUser;
         }
 
-        // GET: Ventes
+        // LISTE DES VENTES
         public async Task<IActionResult> Index()
         {
             var ventes = await _context.Ventes
@@ -34,7 +40,7 @@ namespace pharmacy_management_system.Controllers
             return View(ventes);
         }
 
-        // GET: Ventes/Details/5
+        // DETAILS
         public async Task<IActionResult> Details(int id)
         {
             var vente = await ChargerAsync(id);
@@ -52,7 +58,6 @@ namespace pharmacy_management_system.Controllers
                 paiements.Sum(p => p.Montant);
 
             ViewBag.Paiements = paiements;
-
             ViewBag.MontantPaye = montantPaye;
 
             ViewBag.ResteAPayer =
@@ -61,11 +66,14 @@ namespace pharmacy_management_system.Controllers
             return View(vente);
         }
 
-        // GET: Ventes/Create
+        // CREATION GET
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            var model = new VenteViewModel();
+            var model = new VenteViewModel
+            {
+                IdUtilisateur = _currentUser.GetUserId()
+            };
 
             model.Lignes.Add(
                 new LigneVenteViewModel());
@@ -75,12 +83,15 @@ namespace pharmacy_management_system.Controllers
             return View(model);
         }
 
-        // POST: Ventes/Create
+        // CREATION POST
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
             VenteViewModel model)
         {
+            // Identification automatique côté serveur
+            model.IdUtilisateur = _currentUser.GetUserId();
+
             if (ModelState.IsValid)
             {
                 try
@@ -109,7 +120,7 @@ namespace pharmacy_management_system.Controllers
             return View(model);
         }
 
-        // GET: Ventes/Edit/5
+        // MODIFICATION GET
         public async Task<IActionResult> Edit(int id)
         {
             var vente = await ChargerAsync(id);
@@ -146,7 +157,7 @@ namespace pharmacy_management_system.Controllers
             return View(model);
         }
 
-        // POST: Ventes/Edit/5
+        // MODIFICATION POST
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
@@ -155,6 +166,17 @@ namespace pharmacy_management_system.Controllers
         {
             if (id != model.IdVente)
                 return NotFound();
+
+            var vente = await _context.Ventes
+                .AsNoTracking()
+                .FirstOrDefaultAsync(v =>
+                    v.IdVente == id);
+
+            if (vente == null)
+                return NotFound();
+
+            // Conserver l'auteur initial
+            model.IdUtilisateur = vente.IdUtilisateur;
 
             if (ModelState.IsValid)
             {
@@ -184,7 +206,7 @@ namespace pharmacy_management_system.Controllers
             return View(model);
         }
 
-        // POST: Ventes/Valider/5
+        // VALIDATION
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Valider(int id)
@@ -210,7 +232,7 @@ namespace pharmacy_management_system.Controllers
                 nameof(Details), new { id });
         }
 
-        // GET: Ventes/Delete/5
+        // SUPPRESSION GET
         public async Task<IActionResult> Delete(int id)
         {
             var vente = await ChargerAsync(id);
@@ -230,7 +252,7 @@ namespace pharmacy_management_system.Controllers
             return View(vente);
         }
 
-        // POST: Ventes/Delete/5
+        // SUPPRESSION POST
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -258,7 +280,6 @@ namespace pharmacy_management_system.Controllers
                 nameof(Details), new { id });
         }
 
-        // CHARGER UNE VENTE
         private async Task<Vente?> ChargerAsync(int id)
         {
             return await _context.Ventes
@@ -271,7 +292,6 @@ namespace pharmacy_management_system.Controllers
                 .FirstOrDefaultAsync(v => v.IdVente == id);
         }
 
-        // CHARGER LES LISTES DU FORMULAIRE
         private async Task ChargerListesAsync(
             VenteViewModel model)
         {
@@ -290,20 +310,8 @@ namespace pharmacy_management_system.Controllers
                 "NomComplet",
                 model.IdClient);
 
-            var utilisateurs = await _context.Utilisateurs
-                .Where(u => u.Statut == "Actif")
-                .Select(u => new
-                {
-                    u.IdUtilisateur,
-                    NomComplet = u.Nom + " " + u.Prenom
-                })
-                .ToListAsync();
-
-            ViewBag.IdUtilisateur = new SelectList(
-                utilisateurs,
-                "IdUtilisateur",
-                "NomComplet",
-                model.IdUtilisateur);
+            ViewBag.UtilisateurConnecte =
+                _currentUser.GetUserName();
 
             ViewBag.Lots = await _context.Lots
                 .AsNoTracking()

@@ -3,9 +3,12 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using pharmacy_management_system.Models;
 using pharmacy_management_system.Data;
+using Microsoft.AspNetCore.Authorization;
+using pharmacy_management_system.Security;
 
 namespace pharmacy_management_system.Controllers
 {
+    [Authorize(Roles = RoleNames.GestionStock)]
     public class LotsController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -60,6 +63,7 @@ namespace pharmacy_management_system.Controllers
 
             if (ModelState.IsValid)
             {
+                lot.QuantiteStock = 0;
                 _context.Lots.Add(lot);
                 await _context.SaveChangesAsync();
 
@@ -104,7 +108,13 @@ namespace pharmacy_management_system.Controllers
             {
                 try
                 {
-                    _context.Update(lot);
+                    var existant = await _context.Lots.FindAsync(id);
+                    if (existant == null)
+                        return NotFound();
+
+                    existant.NumeroLot = lot.NumeroLot;
+                    existant.DatePeremption = lot.DatePeremption;
+                    existant.IdMedicament = lot.IdMedicament;
                     await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)

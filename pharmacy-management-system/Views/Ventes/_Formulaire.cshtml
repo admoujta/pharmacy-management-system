@@ -13,13 +13,21 @@
 <div class="row">
 
     <div class="col-md-4 mb-3">
-        <label asp-for="DateVente" class="form-label">
-            Date de vente
-        </label>
-        <input asp-for="DateVente"
-               type="date"
-               class="form-control" />
-    </div>
+
+    <label class="form-label">
+        Utilisateur connecté
+    </label>
+
+    <input type="text"
+           class="form-control bg-light"
+           value="@ViewBag.UtilisateurConnecte"
+           readonly />
+
+    <small class="text-muted">
+        Identifié automatiquement par le système.
+    </small>
+
+</div>
 
     <div class="col-md-4 mb-3">
         <label asp-for="IdUtilisateur" class="form-label">

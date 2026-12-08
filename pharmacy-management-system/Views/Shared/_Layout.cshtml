@@ -1,47 +1,95 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@using System.Security.Claims
+@using pharmacy_management_system.Security
+@inject pharmacy_management_system.Services.InventoryService Inventory
+@{
+    var shell = User.Identity?.IsAuthenticated == true && User.FindFirstValue(ClaimTypes.Actor) != bool.TrueString;
+    var stock = shell && (User.IsInRole(RoleNames.Administrateur) || User.IsInRole(RoleNames.Pharmacien));
+    var name = User.Identity?.Name ?? "";
+    var initials = string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => char.ToUpperInvariant(part[0])));
+    var count = stock && !Equals(ViewContext.RouteData.Values["action"], "Error") ? await Inventory.CountAlertsAsync() : 0;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var title = ViewData["Title"] as string ?? "Pharmacie Nova";
+    var modules = new Dictionary<string, string>
+    {
+        ["Medicaments"] = "Médicaments", ["Categories"] = "Catégories", ["Lots"] = "Lots et stocks",
+        ["Fournisseurs"] = "Fournisseurs", ["Approvisionnements"] = "Approvisionnements", ["Ventes"] = "Ventes",
+        ["Paiements"] = "Paiements", ["Clients"] = "Clients", ["Utilisateurs"] = "Utilisateurs", ["Roles"] = "Rôles"
+    };
+}
+<!doctype html>
+<html lang="fr" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - pharmacy_management_system</title>
-    <script type="importmap"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@title · Pharmacie Nova</title>
+    <script src="~/js/preferences.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/pharmacy_management_system.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">pharmacy_management_system</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+<body class="@(shell ? "nova-app" : "standalone")">
+    <a class="skip-link" href="#main-content">Aller au contenu</a>
+    @if (shell)
+    {
+        <partial name="_Sidebar" />
+        <button class="nav-backdrop" type="button" aria-label="Fermer le menu" tabindex="-1"></button>
+    }
+    <div class="@(shell ? "app-shell" : "standalone-shell")">
+        @if (shell)
+        {
+            <header class="topbar">
+                <button class="icon-button" id="sidebarToggle" type="button" aria-label="Afficher ou réduire le menu" aria-controls="sidebar">
+                    <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
+                <form class="top-search" asp-controller="Home" asp-action="Search" method="get" role="search">
+                    <button class="icon-button" type="submit" aria-label="Lancer la recherche"><i class="bi bi-search" aria-hidden="true"></i></button>
+                    <input type="search" name="q" maxlength="100" value="@(action == "Search" ? Context.Request.Query["q"].ToString() : null)" placeholder="Rechercher dans Pharmacie Nova" aria-label="Recherche globale" required />
+                    <kbd title="Raccourci de recherche">/</kbd>
+                </form>
+                <div class="topbar-actions">
+                    <button class="icon-button theme-toggle" type="button" aria-label="Activer le mode sombre" aria-pressed="false"><i class="bi bi-moon" aria-hidden="true"></i></button>
+                    <a class="icon-button notification-link" asp-controller="Home" asp-action="Notifications" aria-label="Notifications (@count)">
+                        <i class="bi bi-bell" aria-hidden="true"></i>
+                        @if (count > 0) { <span>@(count > 99 ? "99+" : count.ToString())</span> }
+                    </a>
+                    <div class="dropdown">
+                        <button class="account-trigger" data-bs-toggle="dropdown" type="button" aria-expanded="false" aria-label="Menu de @name">
+                            <span class="avatar">@initials</span>
+                            <span class="account-name"><strong>@name</strong><small>@User.FindFirstValue(ClaimTypes.Role)</small></span>
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="bi bi-person"></i> Mon profil</a>
+                            <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-key"></i> Changer le mot de passe</a>
+                            <div class="dropdown-divider"></div>
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right"></i> Déconnexion</button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+            </header>
+        }
+        <main id="main-content" class="@(shell ? "page-content" : "standalone-content")" tabindex="-1">
+            @if (controller is not null && modules.TryGetValue(controller, out var module))
+            {
+                <nav class="breadcrumbs" aria-label="Fil d’Ariane">
+                    <a asp-controller="Home" asp-action="Index">Tableau de bord</a>
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    @if (action == "Index") { <span aria-current="page">@module</span> }
+                    else
+                    {
+                        <a asp-controller="@controller" asp-action="Index">@module</a>
+                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                        <span aria-current="page">@title</span>
+                    }
+                </nav>
+            }
+            <partial name="_FlashMessages" />
             @RenderBody()
         </main>
     </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - pharmacy_management_system - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

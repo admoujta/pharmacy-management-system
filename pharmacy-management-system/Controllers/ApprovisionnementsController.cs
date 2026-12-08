@@ -1,43 +1,50 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 using pharmacy_management_system.Models;
 using pharmacy_management_system.Data;
 using pharmacy_management_system.Services;
 using pharmacy_management_system.ViewModels;
+using pharmacy_management_system.Security;
 
 namespace pharmacy_management_system.Controllers
 {
+    [Authorize(Roles = RoleNames.GestionStock)]
     public class ApprovisionnementsController : Controller
     {
         private readonly ApplicationDbContext _context;
         private readonly ApprovisionnementService _service;
+        private readonly CurrentUserService _currentUser;
 
         public ApprovisionnementsController(
             ApplicationDbContext context,
-            ApprovisionnementService service)
+            ApprovisionnementService service,
+            CurrentUserService currentUser)
         {
             _context = context;
             _service = service;
+            _currentUser = currentUser;
         }
 
-        // GET: Approvisionnements
         public async Task<IActionResult> Index()
         {
-            var approvisionnements = await _context.Approvisionnements
-                .Include(a => a.Fournisseur)
-                .Include(a => a.Utilisateur)
-                .Include(a => a.Lignes)
-                .OrderByDescending(a => a.DateApprovisionnement)
-                .ToListAsync();
+            var approvisionnements =
+                await _context.Approvisionnements
+                    .Include(a => a.Fournisseur)
+                    .Include(a => a.Utilisateur)
+                    .Include(a => a.Lignes)
+                    .OrderByDescending(a =>
+                        a.DateApprovisionnement)
+                    .ToListAsync();
 
             return View(approvisionnements);
         }
 
-        // GET: Approvisionnements/Details/5
         public async Task<IActionResult> Details(int id)
         {
-            var approvisionnement = await ChargerAsync(id);
+            var approvisionnement =
+                await ChargerAsync(id);
 
             if (approvisionnement == null)
                 return NotFound();
@@ -45,30 +52,37 @@ namespace pharmacy_management_system.Controllers
             return View(approvisionnement);
         }
 
-        // GET: Approvisionnements/Create
+        // CREATION GET
+        [HttpGet]
         public async Task<IActionResult> Create()
         {
-            await ChargerListesAsync();
-
-            var model = new ApprovisionnementViewModel();
+            var model = new ApprovisionnementViewModel
+            {
+                IdUtilisateur = _currentUser.GetUserId()
+            };
 
             model.Lignes.Add(
                 new LigneApprovisionnementViewModel());
 
+            await ChargerListesAsync(model);
+
             return View(model);
         }
 
-        // POST: Approvisionnements/Create
+        // CREATION POST
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
             ApprovisionnementViewModel model)
         {
+            model.IdUtilisateur = _currentUser.GetUserId();
+
             if (ModelState.IsValid)
             {
                 try
                 {
-                    int id = await _service.CreerAsync(model);
+                    int id =
+                        await _service.CreerAsync(model);
 
                     TempData["Success"] =
                         "Approvisionnement créé avec succès.";
@@ -87,10 +101,11 @@ namespace pharmacy_management_system.Controllers
             return View(model);
         }
 
-        // GET: Approvisionnements/Edit/5
+        // MODIFICATION GET
         public async Task<IActionResult> Edit(int id)
         {
-            var approvisionnement = await ChargerAsync(id);
+            var approvisionnement =
+                await ChargerAsync(id);
 
             if (approvisionnement == null)
                 return NotFound();
@@ -121,12 +136,13 @@ namespace pharmacy_management_system.Controllers
                 Statut = approvisionnement.Statut,
 
                 Lignes = approvisionnement.Lignes
-                    .Select(l => new LigneApprovisionnementViewModel
-                    {
-                        IdLot = l.IdLot,
-                        Quantite = l.Quantite,
-                        PrixAchat = l.PrixAchat
-                    }).ToList()
+                    .Select(l =>
+                        new LigneApprovisionnementViewModel
+                        {
+                            IdLot = l.IdLot,
+                            Quantite = l.Quantite,
+                            PrixAchat = l.PrixAchat
+                        }).ToList()
             };
 
             await ChargerListesAsync(model);
@@ -134,7 +150,7 @@ namespace pharmacy_management_system.Controllers
             return View(model);
         }
 
-        // POST: Approvisionnements/Edit/5
+        // MODIFICATION POST
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
@@ -143,6 +159,19 @@ namespace pharmacy_management_system.Controllers
         {
             if (id != model.IdApprovisionnement)
                 return NotFound();
+
+            var approvisionnement =
+                await _context.Approvisionnements
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(a =>
+                        a.IdApprovisionnement == id);
+
+            if (approvisionnement == null)
+                return NotFound();
+
+            // Conserver l'auteur initial
+            model.IdUtilisateur =
+                approvisionnement.IdUtilisateur;
 
             if (ModelState.IsValid)
             {
@@ -167,7 +196,7 @@ namespace pharmacy_management_system.Controllers
             return View(model);
         }
 
-        // POST: Approvisionnements/Valider/5
+        // VALIDATION
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Valider(int id)
@@ -191,16 +220,17 @@ namespace pharmacy_management_system.Controllers
             catch (DbUpdateException)
             {
                 TempData["Error"] =
-                    "Erreur lors de l'enregistrement en base.";
+                    "Erreur lors de l'enregistrement.";
             }
 
-            return RedirectToAction(nameof(Details), new { id });
+            return RedirectToAction(
+                nameof(Details), new { id });
         }
 
-        // GET: Approvisionnements/Delete/5
         public async Task<IActionResult> Delete(int id)
         {
-            var approvisionnement = await ChargerAsync(id);
+            var approvisionnement =
+                await ChargerAsync(id);
 
             if (approvisionnement == null)
                 return NotFound();
@@ -217,7 +247,6 @@ namespace pharmacy_management_system.Controllers
             return View(approvisionnement);
         }
 
-        // POST: Approvisionnements/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -240,7 +269,8 @@ namespace pharmacy_management_system.Controllers
             }
         }
 
-        private async Task<Approvisionnement?> ChargerAsync(int id)
+        private async Task<Approvisionnement?>
+            ChargerAsync(int id)
         {
             return await _context.Approvisionnements
                 .AsNoTracking()
@@ -254,7 +284,7 @@ namespace pharmacy_management_system.Controllers
         }
 
         private async Task ChargerListesAsync(
-            ApprovisionnementViewModel? model = null)
+            ApprovisionnementViewModel model)
         {
             var fournisseurs = await _context.Fournisseurs
                 .OrderBy(f => f.Nom)
@@ -264,29 +294,20 @@ namespace pharmacy_management_system.Controllers
                 fournisseurs,
                 "IdFournisseur",
                 "Nom",
-                model?.IdFournisseur);
+                model.IdFournisseur);
 
-            var utilisateurs = await _context.Utilisateurs
-                .Where(u => u.Statut == "Actif")
-                .Select(u => new
-                {
-                    u.IdUtilisateur,
-                    NomComplet = u.Nom + " " + u.Prenom
-                })
-                .ToListAsync();
-
-            ViewData["IdUtilisateur"] = new SelectList(
-                utilisateurs,
-                "IdUtilisateur",
-                "NomComplet",
-                model?.IdUtilisateur);
+            ViewBag.UtilisateurConnecte =
+                _currentUser.GetUserName();
 
             var lots = await _context.Lots
-                .Where(l => l.DatePeremption >= DateTime.Today)
+                .Where(l =>
+                    l.DatePeremption >= DateTime.Today)
                 .Select(l => new
                 {
                     l.IdLot,
-                    Libelle = l.NumeroLot + " - " + l.Medicament.Nom
+                    Libelle =
+                        l.NumeroLot + " - " +
+                        l.Medicament.Nom
                 })
                 .ToListAsync();
 

@@ -1,10 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 using pharmacy_management_system.Models;
 using pharmacy_management_system.Data;
+using pharmacy_management_system.Security;
 
 namespace pharmacy_management_system.Controllers
 {
+    [Authorize(Roles = RoleNames.Administrateur)]
     public class RolesController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -14,7 +17,6 @@ namespace pharmacy_management_system.Controllers
             _context = context;
         }
 
-        // GET: Roles
         public async Task<IActionResult> Index()
         {
             return View(await _context.Roles
@@ -22,7 +24,6 @@ namespace pharmacy_management_system.Controllers
                 .ToListAsync());
         }
 
-        // GET: Roles/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -37,13 +38,11 @@ namespace pharmacy_management_system.Controllers
             return View(role);
         }
 
-        // GET: Roles/Create
         public IActionResult Create()
         {
             return View();
         }
 
-        // POST: Roles/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
@@ -62,7 +61,6 @@ namespace pharmacy_management_system.Controllers
             return View(role);
         }
 
-        // GET: Roles/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -76,7 +74,6 @@ namespace pharmacy_management_system.Controllers
             return View(role);
         }
 
-        // POST: Roles/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
@@ -86,22 +83,28 @@ namespace pharmacy_management_system.Controllers
             if (id != role.IdRole)
                 return NotFound();
 
+            var roleExistant = await _context.Roles
+                .FindAsync(id);
+
+            if (roleExistant == null)
+                return NotFound();
+
             await ValiderRole(role);
+
+            if (EstRoleSysteme(roleExistant.NomRole) &&
+                roleExistant.NomRole != role.NomRole)
+            {
+                ModelState.AddModelError(
+                    nameof(Role.NomRole),
+                    "Impossible de renommer un rôle système.");
+            }
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(role);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!RoleExists(role.IdRole))
-                        return NotFound();
+                roleExistant.NomRole = role.NomRole;
+                roleExistant.Description = role.Description;
 
-                    throw;
-                }
+                await _context.SaveChangesAsync();
 
                 return RedirectToAction(nameof(Index));
             }
@@ -109,7 +112,6 @@ namespace pharmacy_management_system.Controllers
             return View(role);
         }
 
-        // GET: Roles/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -121,10 +123,17 @@ namespace pharmacy_management_system.Controllers
             if (role == null)
                 return NotFound();
 
+            if (EstRoleSysteme(role.NomRole))
+            {
+                TempData["Error"] =
+                    "Impossible de supprimer un rôle système.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
             return View(role);
         }
 
-        // POST: Roles/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -134,27 +143,43 @@ namespace pharmacy_management_system.Controllers
             if (role == null)
                 return NotFound();
 
+            if (EstRoleSysteme(role.NomRole))
+            {
+                ModelState.AddModelError("",
+                    "Impossible de supprimer un rôle système.");
+
+                return View("Delete", role);
+            }
+
             bool roleUtilise = await _context.Utilisateurs
                 .AnyAsync(u => u.IdRole == id);
 
             if (roleUtilise)
             {
                 ModelState.AddModelError("",
-                    "Impossible de supprimer un rôle attribué à un utilisateur.");
+                    "Ce rôle est attribué à un utilisateur.");
 
                 return View("Delete", role);
             }
 
             _context.Roles.Remove(role);
+
             await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Index));
         }
 
-        private bool RoleExists(int id)
+        private static bool EstRoleSysteme(string nom)
         {
-            return _context.Roles
-                .Any(r => r.IdRole == id);
+            return string.Equals(
+                       nom, RoleNames.Administrateur,
+                       StringComparison.OrdinalIgnoreCase)
+                || string.Equals(
+                       nom, RoleNames.Pharmacien,
+                       StringComparison.OrdinalIgnoreCase)
+                || string.Equals(
+                       nom, RoleNames.Caissier,
+                       StringComparison.OrdinalIgnoreCase);
         }
 
         private async Task ValiderRole(Role role)
@@ -171,7 +196,8 @@ namespace pharmacy_management_system.Controllers
             role.NomRole = role.NomRole.Trim();
 
             bool existe = await _context.Roles.AnyAsync(r =>
-                r.NomRole.ToLower() == role.NomRole.ToLower()
+                r.NomRole.ToLower() ==
+                    role.NomRole.ToLower()
                 && r.IdRole != role.IdRole);
 
             if (existe)

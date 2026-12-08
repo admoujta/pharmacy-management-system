@@ -16,7 +16,10 @@ namespace pharmacy_management_system.Services
             _context = context;
         }
 
+        // ==========================================
         // CREATION
+        // ==========================================
+
         public async Task<int> CreerAsync(
             ApprovisionnementViewModel model)
         {
@@ -28,6 +31,7 @@ namespace pharmacy_management_system.Services
                     model.DateApprovisionnement,
 
                 IdFournisseur = model.IdFournisseur,
+
                 IdUtilisateur = model.IdUtilisateur,
 
                 Statut = "En attente",
@@ -49,7 +53,10 @@ namespace pharmacy_management_system.Services
             return approvisionnement.IdApprovisionnement;
         }
 
+        // ==========================================
         // MODIFICATION
+        // ==========================================
+
         public async Task ModifierAsync(
             int id,
             ApprovisionnementViewModel model)
@@ -72,6 +79,10 @@ namespace pharmacy_management_system.Services
                 throw new InvalidOperationException(
                     "Cet approvisionnement ne peut plus être modifié.");
 
+            // Protection de l'auteur initial
+            model.IdUtilisateur =
+                approvisionnement.IdUtilisateur;
+
             await VerifierDonneesAsync(model);
 
             approvisionnement.DateApprovisionnement =
@@ -79,9 +90,6 @@ namespace pharmacy_management_system.Services
 
             approvisionnement.IdFournisseur =
                 model.IdFournisseur;
-
-            approvisionnement.IdUtilisateur =
-                model.IdUtilisateur;
 
             _context.LignesApprovisionnement.RemoveRange(
                 approvisionnement.Lignes);
@@ -100,7 +108,10 @@ namespace pharmacy_management_system.Services
             await transaction.CommitAsync();
         }
 
+        // ==========================================
         // VALIDATION ET MISE A JOUR DU STOCK
+        // ==========================================
+
         public async Task ValiderAsync(int id)
         {
             await using var transaction =
@@ -145,14 +156,13 @@ namespace pharmacy_management_system.Services
                             "Impossible d'approvisionner un lot périmé.");
                 }
 
-                // Augmentation du stock
+                // Augmentation automatique du stock
                 foreach (var ligne in approvisionnement.Lignes)
                 {
                     ligne.Lot.QuantiteStock = checked(
                         ligne.Lot.QuantiteStock + ligne.Quantite);
                 }
 
-                // Utilisation de la méthode du modèle
                 approvisionnement.Valider();
 
                 await _context.SaveChangesAsync();
@@ -169,7 +179,10 @@ namespace pharmacy_management_system.Services
             }
         }
 
+        // ==========================================
         // SUPPRESSION
+        // ==========================================
+
         public async Task SupprimerAsync(int id)
         {
             await using var transaction =
@@ -201,11 +214,15 @@ namespace pharmacy_management_system.Services
             await transaction.CommitAsync();
         }
 
+        // ==========================================
         // VERIFICATION DES DONNEES
+        // ==========================================
+
         private async Task VerifierDonneesAsync(
             ApprovisionnementViewModel model)
         {
-            if (!model.Lignes.Any())
+            if (model.Lignes == null ||
+                !model.Lignes.Any())
                 throw new InvalidOperationException(
                     "Ajoutez au moins une ligne.");
 

@@ -10,12 +10,16 @@ namespace pharmacy_management_system.Services
     {
         private readonly ApplicationDbContext _context;
 
-        public VenteService(ApplicationDbContext context)
+        public VenteService(
+            ApplicationDbContext context)
         {
             _context = context;
         }
 
+        // ==========================================
         // CREATION D'UNE VENTE
+        // ==========================================
+
         public async Task<int> CreerAsync(
             VenteViewModel model)
         {
@@ -30,9 +34,13 @@ namespace pharmacy_management_system.Services
             var vente = new Vente
             {
                 DateVente = model.DateVente,
+
                 IdUtilisateur = model.IdUtilisateur,
+
                 IdClient = model.IdClient,
+
                 Statut = "En attente",
+
                 Lignes = lignes
             };
 
@@ -43,12 +51,16 @@ namespace pharmacy_management_system.Services
             _context.Ventes.Add(vente);
 
             await _context.SaveChangesAsync();
+
             await transaction.CommitAsync();
 
             return vente.IdVente;
         }
 
+        // ==========================================
         // MODIFICATION D'UNE VENTE
+        // ==========================================
+
         public async Task ModifierAsync(
             int id,
             VenteViewModel model)
@@ -69,16 +81,20 @@ namespace pharmacy_management_system.Services
                 throw new InvalidOperationException(
                     "Une vente validée ne peut plus être modifiée.");
 
+            // Protection de l'auteur initial
+            model.IdUtilisateur = vente.IdUtilisateur;
+
             await VerifierDonneesAsync(model);
 
             var nouvellesLignes =
                 await ConstruireLignesAsync(model);
 
             vente.DateVente = model.DateVente;
-            vente.IdUtilisateur = model.IdUtilisateur;
+
             vente.IdClient = model.IdClient;
 
-            _context.LignesVente.RemoveRange(vente.Lignes);
+            _context.LignesVente.RemoveRange(
+                vente.Lignes);
 
             vente.Lignes = nouvellesLignes;
 
@@ -87,10 +103,14 @@ namespace pharmacy_management_system.Services
             VerifierMontant(vente.MontantTotal);
 
             await _context.SaveChangesAsync();
+
             await transaction.CommitAsync();
         }
 
+        // ==========================================
         // VALIDATION DE LA VENTE
+        // ==========================================
+
         public async Task ValiderAsync(int id)
         {
             await using var transaction =
@@ -102,7 +122,8 @@ namespace pharmacy_management_system.Services
                 var vente = await _context.Ventes
                     .Include(v => v.Lignes)
                     .ThenInclude(l => l.Lot)
-                    .FirstOrDefaultAsync(v => v.IdVente == id);
+                    .FirstOrDefaultAsync(v =>
+                        v.IdVente == id);
 
                 if (vente == null)
                     throw new InvalidOperationException(
@@ -125,7 +146,7 @@ namespace pharmacy_management_system.Services
                     throw new InvalidOperationException(
                         "L'utilisateur est invalide ou inactif.");
 
-                // Vérification de toutes les lignes
+                // Vérification des lignes
                 foreach (var ligne in vente.Lignes)
                 {
                     if (ligne.Quantite <= 0)
@@ -144,7 +165,7 @@ namespace pharmacy_management_system.Services
                     }
                 }
 
-                // Regrouper les quantités par lot
+                // Regroupement des quantités par lot
                 var groupes = vente.Lignes
                     .GroupBy(l => l.IdLot);
 
@@ -178,10 +199,11 @@ namespace pharmacy_management_system.Services
                     lot.QuantiteStock -= (int)quantiteTotale;
                 }
 
-                // Appel de la méthode métier du modèle
+                // Validation métier
                 vente.Valider();
 
                 await _context.SaveChangesAsync();
+
                 await transaction.CommitAsync();
             }
             catch
@@ -194,7 +216,10 @@ namespace pharmacy_management_system.Services
             }
         }
 
+        // ==========================================
         // SUPPRESSION D'UNE VENTE
+        // ==========================================
+
         public async Task SupprimerAsync(int id)
         {
             await using var transaction =
@@ -221,15 +246,20 @@ namespace pharmacy_management_system.Services
                 throw new InvalidOperationException(
                     "Cette vente possède des paiements.");
 
-            _context.LignesVente.RemoveRange(vente.Lignes);
+            _context.LignesVente.RemoveRange(
+                vente.Lignes);
 
             _context.Ventes.Remove(vente);
 
             await _context.SaveChangesAsync();
+
             await transaction.CommitAsync();
         }
 
+        // ==========================================
         // CONSTRUCTION DES LIGNES DE VENTE
+        // ==========================================
+
         private async Task<List<LigneVente>>
             ConstruireLignesAsync(VenteViewModel model)
         {
@@ -282,7 +312,10 @@ namespace pharmacy_management_system.Services
             return lignes;
         }
 
+        // ==========================================
         // VERIFICATION DES DONNEES
+        // ==========================================
+
         private async Task VerifierDonneesAsync(
             VenteViewModel model)
         {
@@ -332,7 +365,10 @@ namespace pharmacy_management_system.Services
             }
         }
 
+        // ==========================================
         // VERIFICATION DU MONTANT SQL SERVER
+        // ==========================================
+
         private static void VerifierMontant(decimal montant)
         {
             if (montant <= 0 ||

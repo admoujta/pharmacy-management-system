@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace pharmacy_management_system.ViewModels
 {
@@ -16,13 +17,12 @@ namespace pharmacy_management_system.ViewModels
             ErrorMessage = "Veuillez sélectionner un fournisseur.")]
         public int IdFournisseur { get; set; }
 
-        [Required]
-        [Range(1, int.MaxValue,
-            ErrorMessage = "Veuillez sélectionner un utilisateur.")]
+        [BindNever]
         public int IdUtilisateur { get; set; }
 
         public string Statut { get; set; } = "En attente";
 
+        [Required]
         [MinLength(1,
             ErrorMessage = "Ajoutez au moins une ligne.")]
         public List<LigneApprovisionnementViewModel> Lignes

@@ -1,11 +1,14 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 using System.ComponentModel.DataAnnotations;
 using pharmacy_management_system.Models;
 using pharmacy_management_system.Data;
+using pharmacy_management_system.Security;
 
 namespace pharmacy_management_system.Controllers
 {
+    [Authorize(Roles = RoleNames.GestionCommerciale)]
     public class ClientsController : Controller
     {
         private readonly ApplicationDbContext _context;

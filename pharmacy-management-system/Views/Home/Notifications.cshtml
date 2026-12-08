@@ -1,0 +1,27 @@
+@model IReadOnlyList<pharmacy_management_system.Services.InventoryAlert>
+@{
+    ViewData["Title"] = "Notifications";
+    var page = ViewBag.Page as int? ?? 1;
+    var days = ViewBag.Jours as int? ?? 30;
+}
+<header class="page-heading"><div><h1>Notifications</h1><p>Alertes accessibles avec votre rôle.</p></div>
+    @if (ViewBag.Page != null)
+    {
+        <nav class="segmented" aria-label="Horizon de péremption">
+            @foreach (var option in new[] { 30, 60, 90 })
+            {
+                <a class="@(option == days ? "selected" : null)" aria-current="@(option == days ? "true" : null)"
+                   asp-action="Notifications" asp-route-jours="@option">@option jours</a>
+            }
+        </nav>
+    }
+</header>
+<section class="panel"><partial name="_InventoryAlerts" model="Model" /></section>
+@if (page > 1 || ViewBag.HasNext == true)
+{
+    <nav class="list-pagination" aria-label="Pages de notifications">
+        @if (page > 1) { <a class="btn btn-outline-secondary" asp-action="Notifications" asp-route-jours="@days" asp-route-page="@(page - 1)">Précédent</a> }
+        <span>Page @page</span>
+        @if (ViewBag.HasNext == true) { <a class="btn btn-outline-secondary" asp-action="Notifications" asp-route-jours="@days" asp-route-page="@(page + 1)">Suivant</a> }
+    </nav>
+}

@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace pharmacy_management_system.Models
 {
@@ -21,6 +22,16 @@ namespace pharmacy_management_system.Models
         [Phone]
         public string Telephone { get; set; } = string.Empty;
 
+        [JsonIgnore]
+        [ScaffoldColumn(false)]
+        public string? PasswordHash { get; set; }
+
+        [Required]
+        [StringLength(64)]
+        public string SecurityStamp { get; set; } = Guid.NewGuid().ToString("N");
+
+        public bool DoitChangerMotDePasse { get; set; }
+
         [Required]
         public string Statut { get; set; } = "Actif";
 
@@ -33,5 +44,11 @@ namespace pharmacy_management_system.Models
         {
             return Statut == "Actif";
         }
+
+        public void InvaliderSessions()
+        {
+            SecurityStamp = Guid.NewGuid().ToString("N");
+        }
+
     }
 }

@@ -3,9 +3,12 @@ using Microsoft.EntityFrameworkCore;
 using pharmacy_management_system.Data;
 using pharmacy_management_system.Services;
 using pharmacy_management_system.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using pharmacy_management_system.Security;
 
 namespace pharmacy_management_system.Controllers
 {
+    [Authorize(Roles = RoleNames.GestionCommerciale)]
     public class PaiementsController : Controller
     {
         private readonly ApplicationDbContext _context;

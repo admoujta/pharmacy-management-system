@@ -2,9 +2,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using pharmacy_management_system.Models;
 using pharmacy_management_system.Data;
+using Microsoft.AspNetCore.Authorization;
+using pharmacy_management_system.Security;
 
 namespace pharmacy_management_system.Controllers
 {
+    [Authorize(Roles = RoleNames.GestionStock)]
     public class FournisseursController : Controller
     {
         private readonly ApplicationDbContext _context;

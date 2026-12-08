@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace pharmacy_management_system.Models
 {
@@ -14,6 +15,7 @@ namespace pharmacy_management_system.Models
         public DateTime DatePeremption { get; set; }
 
         [Range(0, int.MaxValue)]
+        [BindNever]
         public int QuantiteStock { get; set; }
 
         public int IdMedicament { get; set; }

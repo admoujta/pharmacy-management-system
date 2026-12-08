@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace pharmacy_management_system.ViewModels
 {
@@ -11,8 +12,7 @@ namespace pharmacy_management_system.ViewModels
         public DateTime DateVente { get; set; }
             = DateTime.Today;
 
-        [Range(1, int.MaxValue,
-            ErrorMessage = "Veuillez sélectionner un utilisateur.")]
+        [BindNever]
         public int IdUtilisateur { get; set; }
 
         public int? IdClient { get; set; }

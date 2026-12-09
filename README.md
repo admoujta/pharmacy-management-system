@@ -1,19 +1,23 @@
 <div align="center">
 
-# Pharmacy Management System
+<img src="pharmacy-management-system/wwwroot/images/branding/nova-logo.svg" alt="Pharmacie Nova" width="280" />
 
-**A full-stack pharmacy operations platform built with ASP.NET Core MVC and SQL Server.**
+# Pharmacie Nova
 
-Manage medicines, inventory, procurement, sales and payments through a unified, role-aware web interface.
+**Pharmacy operations, inventory and financial management — in one unified workspace.**
 
-![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=dotnet&logoColor=white)
-![.NET](https://img.shields.io/badge/.NET-10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![SQL Server](https://img.shields.io/badge/SQL_Server-CC2927?style=for-the-badge)
-![Bootstrap](https://img.shields.io/badge/Bootstrap-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
-![xUnit](https://img.shields.io/badge/Tests-xUnit-16803C?style=for-the-badge)
-![Status](https://img.shields.io/badge/Status-In_Development-0D9488?style=for-the-badge)
+A full-stack academic software engineering project built with **ASP.NET Core MVC**, **.NET 10** and **SQL Server**.
 
-[Features](#features) · [Architecture](#architecture) · [Database](#database-design) · [Installation](#getting-started) · [Testing](#testing)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&logo=dotnet&logoColor=white)
+![CSharp](https://img.shields.io/badge/C%23-239120?style=flat-square)
+![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-MVC-512BD4?style=flat-square)
+![SQL Server](https://img.shields.io/badge/SQL_Server-Express-CC2927?style=flat-square)
+![EF Core](https://img.shields.io/badge/EF_Core-10.0.15-512BD4?style=flat-square)
+![Tests](https://img.shields.io/badge/Testing-xUnit-059669?style=flat-square)
+![Academic project](https://img.shields.io/badge/Project-Academic-064E3B?style=flat-square)
+![Interface](https://img.shields.io/badge/UI-Français-64748B?style=flat-square)
+
+[Overview](#overview) · [Product tour](#product-tour) · [Features](#features) · [Architecture](#architecture) · [Quick start](#quick-start) · [Testing](#testing)
 
 </div>
 
@@ -21,98 +25,168 @@ Manage medicines, inventory, procurement, sales and payments through a unified, 
 
 ## Overview
 
-Pharmacies need accurate stock visibility, reliable transaction records and effective monitoring of medicine expiration dates. This academic software engineering project addresses these needs with a centralized web application designed around a UML domain model and a relational database.
+Pharmacie Nova models the day-to-day operations of a pharmacy: medicine procurement, batch-level inventory, sales at the counter, payments, billing, stock control and management reporting. It combines an original visual identity with transactional business services and a relational SQL Server database.
 
-The application brings together inventory management, commercial workflows, operational analytics and role-based access control. Its source includes a French-language interface, dedicated business services, database migrations and automated business-rule tests.
+Designed as an academic engineering project, Nova demonstrates the complete development lifecycle, from UML domain modeling and database design to MVC implementation, security, automated testing and a reproducible demonstration environment.
+
+**Key differentiators:** FEFO stock allocation, expiration-aware sales, partial payments, historical invoice snapshots, controlled refunds, physical inventory reconciliation and an append-only activity journal.
+
+## Product tour
+
+The screenshots below are actual application captures from the documented visual audit, using synthetic test data.
+
+### Operational dashboard
+
+![Nova dashboard](docs/screenshots/nova-tableau-de-bord.png)
+
+### Point of sale
+
+![Nova point of sale](docs/screenshots/nova-point-de-vente.png)
+
+### Authentication and dark mode
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/nova-connexion-bureau.png" alt="Nova login page" /></td>
+<td width="50%"><img src="docs/screenshots/nova-tableau-de-bord-sombre.png" alt="Nova dashboard in dark mode" /></td>
+</tr>
+</table>
+
+### Responsive experience
+
+<p align="center">
+<img src="docs/screenshots/nova-connexion-mobile.png" alt="Mobile login" width="250" />
+&nbsp;&nbsp;
+<img src="docs/screenshots/nova-tableau-de-bord-mobile.png" alt="Mobile dashboard" width="250" />
+</p>
+
+The French-language interface features original SVG branding, persistent light/dark themes, responsive navigation, keyboard-accessible controls and global search with `Ctrl+K`.
+
+See the [visual quality audit](docs/audit-visuel.md) for detailed coverage.
 
 ## Features
 
-| Module | Capabilities present in the source |
+| Domain | Implemented capabilities |
 | :--- | :--- |
-| **Dashboard & analytics** | Daily, weekly and monthly sales indicators, period filters, sales trends, top medicines, category breakdowns and payment statistics |
-| **Medicine catalog** | Medicine and category management, barcodes, prices and stock alert thresholds |
-| **Inventory** | Batch tracking, available quantities, expiration dates and low-stock alerts |
-| **Procurement** | Suppliers, purchase records, line items and stock replenishment upon validation |
-| **Sales** | Sale creation, line items, totals, validation and batch-level stock updates |
-| **Payments** | Payment recording, partial payments, outstanding balances and overpayment validation |
-| **Customers** | Customer records and optional customer association with sales |
-| **User administration** | User and role management, account status and password management |
-| **Authentication** | Cookie-based sign-in, password hashing, role policies and session validation |
-| **User interface** | French-language Razor views, Bootstrap styling, light/dark theme, global search and notifications |
+| **Dashboard** | Financial and inventory KPIs, six charts, date filters, recent operations and stock alerts |
+| **Medicine catalogue** | Categories, unique product identifiers, barcodes, selling prices and alert thresholds |
+| **Inventory** | Batch tracking, expiration checks, FEFO allocation, movement history and physical stock counts |
+| **Procurement** | Supplier management, purchase lines, validation and transactional stock replenishment |
+| **Point of sale** | Barcode search, category filters, dynamic cart, live availability and server-side validation |
+| **Sales & payments** | Sale lifecycle, optional customer association, partial payments and outstanding balances |
+| **Billing** | Downloadable A4 invoices, 80 mm PDF receipts, invoice history and billing snapshots |
+| **Returns** | Controlled returns, credit and refund calculation, non-sellable quarantine |
+| **Finance** | Date-filtered reports, expense recording and cancellation, Excel/CSV/PDF exports |
+| **Customers** | Customer records and purchase history; walk-in sales without registration |
+| **Notifications** | Inventory alerts, per-user read/unread status and unread counts |
+| **Administration** | User and role management, pharmacy settings, append-only audit journal and verified database backups |
 
-> **Project status:** These modules are represented in the current source code. Integration and end-to-end verification remain in progress; see [Known limitations](#known-limitations).
+### Core business workflow
 
-## Technology stack
+```mermaid
+flowchart LR
+    A[Supplier] --> B[Procurement]
+    B --> C[Validation]
+    C --> D[Batch inventory]
+    D --> E[FEFO allocation]
+    E --> F[Validated sale]
+    F --> G[Payments]
+    F --> H[Invoice / receipt]
+    F --> I[Controlled return]
+    I --> J[Non-sellable quarantine]
+    C --> K[Stock movement journal]
+    F --> K
+    I --> K
+```
 
-| Layer | Technology |
-| :--- | :--- |
-| Language & runtime | C#, .NET 10 |
-| Web framework | ASP.NET Core MVC |
-| Frontend | Razor, HTML, CSS, JavaScript, Bootstrap, Bootstrap Icons |
-| ORM | Entity Framework Core 10.0.15 |
-| Database | Microsoft SQL Server / SQL Server Express |
-| Security | Cookie authentication, password hashing, RBAC |
-| Testing | xUnit, EF Core InMemory |
-| Development tools | Visual Studio, VS Code, .NET CLI, Git |
+### Business invariants
+
+- Expired or unavailable batches cannot be allocated to a sale.
+- Validating a procurement increases inventory; validating a sale deducts inventory. Transactional checks prevent repeated application and invalid quantities.
+- FEFO prioritizes eligible batches with the earliest expiration dates.
+- Monetary calculations use decimal values; payments cannot exceed the permitted balance.
+- Refunds are limited by eligible returned quantities and refundable amounts.
+- Returned medicines do not automatically re-enter sellable stock.
+- Physical inventory approval rejects stale counts when the stock has changed since counting began.
+- Issued invoices preserve their recorded billing details rather than changing with later edits.
 
 ## Architecture
 
-The project follows MVC with a dedicated business-service layer. Controllers handle HTTP requests, view models carry presentation data, and EF Core maps domain entities to SQL Server.
+Nova follows **Model–View–Controller (MVC)** with a dedicated business-service layer. Controllers orchestrate requests, Razor renders views, services enforce operational rules, and EF Core persists the domain model in SQL Server.
 
 ```mermaid
 flowchart TD
-    U["Browser / Razor UI"] --> C["MVC Controllers"]
-    C --> S["Business Services"]
-    C --> D["ApplicationDbContext"]
-    S --> D
-    D --> E["Entity Framework Core"]
-    E --> DB[("SQL Server")]
-    C -.-> A["Authentication & Authorization"]
+    UI["Browser · Razor views · CSS · JavaScript"] --> C["MVC controllers"]
+    C --> V["View models & validation"]
+    C --> S["Business services"]
+    C --> DB["ApplicationDbContext"]
+    S --> DB
+    C -.-> AUTH["Authentication · RBAC · session validation"]
+    S --> DOC["PDF / Excel / CSV generation"]
+    DB --> EF["Entity Framework Core"]
+    EF --> SQL[("SQL Server")]
 ```
 
-### Business services
+### Service layer
 
-| Service | Responsibility |
+| Service / component | Responsibility |
 | :--- | :--- |
-| `VenteService` | Sales lifecycle, transaction validation and stock updates |
-| `ApprovisionnementService` | Procurement lifecycle and inventory replenishment |
-| `PaiementService` | Payment validation and balance calculations |
-| `InventoryService` | Available stock and inventory alerts |
-| `DashboardService` | Aggregated operational metrics |
-| `AuthService` | User authentication |
-| `CurrentUserService` | Current-user context |
+| `VenteService` · `FefoAllocator` | Sale lifecycle and batch allocation |
+| `ApprovisionnementService` | Procurement validation and stock replenishment |
+| `PaiementService` · `SaleAccounting` | Payment rules and balance calculations |
+| `InventoryService` · `PhysicalInventoryService` | Availability, alerts and physical reconciliation |
+| `ReturnsService` | Controlled returns and refund handling |
+| `BillingDocuments` · `FinancialReports` | Invoices, receipts and financial exports |
+| `DashboardService` | Operational and financial indicators |
+| `AuthService` · `CurrentUserService` | Authentication and authenticated-user context |
+| `OperationsLog` · `DatabaseBackups` | Activity traceability and verified SQL Server backups |
+| `DemoDataSeeder` · `DemoHistory` · `DemoCatalog` | Repeatable synthetic demonstration data |
 
-### Project structure
+### Repository structure
 
 ```text
 pharmacy-management-system/
-├── README.md
+├── docs/
+│   ├── audit-visuel.md
+│   └── screenshots/
 ├── pharmacy-management-system.slnx
 ├── pharmacy-management-system/
-│   ├── Controllers/
-│   ├── Data/
-│   │   └── ApplicationDbContext.cs
-│   ├── Migrations/
-│   ├── Models/
-│   ├── Security/
-│   ├── Services/
-│   ├── ViewModels/
-│   ├── Views/
-│   ├── wwwroot/
-│   ├── Properties/
-│   ├── Program.cs
-│   ├── appsettings.json
-│   └── pharmacy-management-system.csproj
-└── pharmacy-management-system.Tests/
-    ├── BusinessRulesTests.cs
-    └── pharmacy-management-system.Tests.csproj
+│   ├── Controllers/           HTTP request handling
+│   ├── Data/                  EF Core context
+│   ├── Migrations/            Database schema evolution
+│   ├── Models/                Domain entities
+│   ├── Security/              Authorization and session policies
+│   ├── Services/              Business logic and document generation
+│   ├── ViewModels/            Presentation and input models
+│   ├── Views/                 Razor UI
+│   ├── wwwroot/               CSS, JavaScript and branding
+│   ├── Properties/            Launch profiles
+│   └── Program.cs             Dependency injection and HTTP pipeline
+├── pharmacy-management-system.Tests/
+│   ├── BusinessRulesTests.cs
+│   ├── AdvancedOperationsTests.cs
+│   ├── SqlOperationsTests.cs
+│   └── DemoDataSeederTests.cs
+└── README.md
 ```
 
-This is the primary solution structure; generated artifacts and the redundant nested project copy are omitted.
+### Technology stack
+
+| Layer | Technology |
+| :--- | :--- |
+| Runtime | C# / .NET 10 |
+| Web application | ASP.NET Core MVC, Razor |
+| Interface | Bootstrap, CSS, JavaScript, Chart.js, SVG |
+| Persistence | EF Core 10.0.15, SQL Server Express |
+| PDF generation | PDFsharp 6.2.4 |
+| Spreadsheet exports | ClosedXML 0.105.1 |
+| Security | Cookie authentication, password hashing, RBAC, antiforgery |
+| Quality assurance | xUnit, EF Core InMemory and SQL Server integration tests |
+| Tooling | Visual Studio Community 2026, VS Code, Git, .NET CLI |
 
 ## Database design
 
-The domain model contains 12 business entities. French entity names preserve consistency with the original UML design.
+The core UML model consists of 12 entities, extended by 10 operational entities for billing, inventory, returns, finance, notifications, settings, audit and backups.
 
 ```mermaid
 erDiagram
@@ -124,153 +198,187 @@ erDiagram
     Approvisionnement ||--o{ LigneApprovisionnement : contains
     Lot ||--o{ LigneApprovisionnement : references
     Utilisateur ||--o{ Vente : records
-    Client o|--o{ Vente : purchases
+    Client o|--o{ Vente : optional_customer
     Vente ||--o{ LigneVente : contains
     Lot ||--o{ LigneVente : references
     Vente ||--o{ Paiement : receives
 ```
 
-The schema uses foreign keys, explicit deletion behavior and EF Core Code First migrations. Batch-level tracking allows stock quantities and expiration dates to be managed individually.
+*Core entity relationships only; the extended schema is defined in* [ApplicationDbContext.cs](pharmacy-management-system/Data/ApplicationDbContext.cs) *and the* [EF Core migrations](pharmacy-management-system/Migrations/).
 
-### Business rules
+The optional customer relationship supports anonymous counter sales without requiring a customer account.
 
-- Expired batches are excluded from available stock.
-- Sale validation rejects insufficient stock.
-- Procurement validation replenishes stock.
-- Sales and procurement validation use database transactions.
-- Payments track outstanding balances and reject overpayment.
-- Monetary values use decimal types.
+## Security and access control
 
-## Security & access control
-
-| Role | Access under the configured policies |
+| Role | Primary responsibilities |
 | :--- | :--- |
-| `Administrateur` | Administration, stock and commercial operations |
-| `Pharmacien` | Stock and commercial operations |
-| `Caissier` | Commercial operations |
+| **Administrateur** | System administration, stock and commercial management, financial oversight, audit and backup |
+| **Pharmacien** | Medicine catalogue, stock, procurement and commercial operations |
+| **Caissier** | Counter sales, customer records and payments; restricted stock and administration access |
 
-The source configures password hashing, HTTPS-only HTTP-only authentication cookies, login rate limiting, account status checks, security stamps and forced password changes. These mechanisms are not a substitute for a production security audit.
+Authorization policies are enforced server-side, rather than relying on hidden navigation elements.
 
-## Getting started
+Security mechanisms include:
+
+- Password hashing using ASP.NET Core's password hasher.
+- Secure, HTTP-only, SameSite authentication cookies and HTTPS.
+- Login rate limiting, account status checks and security-stamp session validation.
+- Mandatory password changes and administrative password management.
+- Antiforgery validation for state-changing MVC requests.
+- Transaction attribution to authenticated employees.
+- SQL Server-enforced append-only audit journal.
+- Password-confirmed administrator backups using SQL Server checksums and `RESTORE VERIFYONLY`.
+
+These controls support an academic demonstration; they are not a certification of production security or regulatory compliance.
+
+## Quick start
 
 ### Prerequisites
 
-- .NET 10 SDK
-- A running SQL Server instance (SQL Server Express is suitable for Windows development)
-- Git
-- Visual Studio with the ASP.NET workload, or VS Code with C# tooling
-- EF Core CLI for command-line migrations
+- Windows with the **.NET 10 SDK**.
+- A running SQL Server Express instance, normally `.\SQLEXPRESS`, with sufficient local database permissions.
+- Git.
+- Visual Studio Community 2026 with the ASP.NET and web development workload, or VS Code with C# tooling.
 
-### 1. Clone the repository
+### 1. Clone and build
 
-```bash
+Run the following commands in PowerShell from the repository root after cloning:
+
+```powershell
 git clone https://github.com/admoujta/pharmacy-management-system.git
 cd pharmacy-management-system
-```
-
-Open the root `pharmacy-management-system.slnx` solution in Visual Studio, or open the repository folder in VS Code.
-
-For CLI commands, select the primary web project:
-
-```bash
-cd pharmacy-management-system
 dotnet restore
-```
-
-See [Known limitations](#known-limitations) if the build reports duplicate source files.
-
-### 2. Configure SQL Server
-
-Set `ConnectionStrings:DefaultConnection` for your own SQL Server instance. For example, with Windows authentication and SQL Server Express, run from the web project directory:
-
-```bash
-dotnet user-secrets init
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=.\\SQLEXPRESS;Database=PharmacyDB;Trusted_Connection=True;TrustServerCertificate=True;"
-```
-
-On macOS or Linux, use an accessible SQL Server instance and adapt the connection string to its authentication settings. Keep passwords and production credentials outside version control. The certificate trust setting above is for local development only.
-
-### 3. Apply database migrations
-
-Install the EF Core CLI if it is not already available:
-
-```bash
-dotnet tool install --global dotnet-ef --version 10.0.15
-dotnet ef database update
-```
-
-Alternatively, use `Update-Database` in the Visual Studio Package Manager Console with the primary web project selected.
-
-### 4. Initialize an administrator
-
-The development-only initializer sets a password for an **existing active administrator**. It does not create a user automatically. Prepare an active user with the exact role name `Administrateur`, a unique email address and no password hash in the local development database.
-
-```bash
-dotnet run --launch-profile https -- --init-admin
-```
-
-Follow the interactive prompts to set the administrator password (12–128 characters). No default credentials are published.
-
-### 5. Launch the application
-
-```bash
+dotnet build
 dotnet dev-certs https --trust
-dotnet run --launch-profile https
 ```
 
-Open [https://localhost:7255](https://localhost:7255), or use the HTTPS URL displayed in the terminal. HTTPS is required by the authentication cookie configuration.
+### 2. Configure the development database
 
-In Visual Studio, select the HTTPS launch profile and press **F5**.
+The committed Development configuration uses the isolated database `PharmacyNovaDemo` on local SQL Server Express with Windows authentication.
+
+If your local instance differs, set a development-only connection string:
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=.\SQLEXPRESS;Database=PharmacyNovaDemo;Trusted_Connection=True;TrustServerCertificate=True;" --project .\pharmacy-management-system
+```
+
+The certificate trust option is intended only for local development. Do not commit credentials or use a real pharmacy database for demonstration imports.
+
+### 3. Generate demonstration data
+
+```powershell
+dotnet run --project .\pharmacy-management-system --launch-profile https -- --seed-demo
+```
+
+The development-only seeder checks the target database, applies EF Core migrations, verifies the advanced schema and imports synthetic records. It refuses to seed the original `PharmacyDB` database.
+
+For a fresh setup, follow the hidden-input prompts for any missing account passwords. Re-running the command does not duplicate the imported dataset.
+
+If you need to inspect or apply migrations manually, install the matching EF Core CLI if necessary:
+
+```powershell
+dotnet tool install --global dotnet-ef --version 10.0.15
+dotnet ef migrations list --project .\pharmacy-management-system
+```
+
+For an empty, explicitly selected development database, use `dotnet ef database update --project .\pharmacy-management-system`. Back up any existing database and review pending migrations before applying them. Seeding already handles migrations for the demo target.
+
+### 4. Launch
+
+**VS Code / .NET CLI**
+
+```powershell
+dotnet run --project .\pharmacy-management-system --launch-profile https
+```
+
+**Visual Studio Community 2026**
+
+Open `pharmacy-management-system.slnx`, choose the web application as the startup project, select the **https** profile and press **F5**.
+
+Both editors use the same source code and configured SQL Server database.
+
+Open **[https://localhost:7255](https://localhost:7255)**.
+
+### 5. Demonstration accounts
+
+| Role | Email |
+| :--- | :--- |
+| Administrateur | `admin@nova.example` |
+| Pharmacien | `pharmacien@nova.example` |
+| Caissier | `caissier@nova.example` |
+
+There are no published default passwords. Use the passwords supplied during the seeding process or retrieve previously configured local User Secrets through **Manage User Secrets** in Visual Studio. The relevant keys are `DemoAccounts:Administrateur:Password`, `DemoAccounts:Pharmacien:Password` and `DemoAccounts:Caissier:Password`.
+
+Initial demo accounts require a password change. After a password change, use the new password rather than the original seed value.
+
+> Keep User Secrets, database backups and actual credentials outside version control. A separate existing administrator can be initialized using the development-only `--init-admin` workflow when its prerequisites are met.
+
+## Demonstration dataset
+
+The first documented local import generated six months of synthetic activity, from **9 June to 9 December 2026**. These figures describe that import, not a bundled database or fixed dashboard values.
+
+| Area | Demonstration records |
+| :--- | :--- |
+| Accounts | 3 roles · 3 designated users |
+| Catalogue | 15 categories · 150 medicines · 300 batches |
+| Contacts | 20 suppliers · 200 customers |
+| Procurement | 100 procurements · 500 procurement lines |
+| Commercial operations | 1,500 sales · 4,511 sale lines · 1,800 payments |
+| Billing | 1,000 invoices |
+| Advanced operations | 80 expenses · 30 returns · 10 inventory sessions · 20 stock counts |
+| Traceability | 4,985 stock movements · 15 notification read marks · 6,123 audit events |
+
+All identities and transactions are demonstration data. Prices in MAD are illustrative and do not represent official regulated medicine prices. The application computes dashboard figures from stored transactions; no database statistics are hardcoded into the interface.
 
 ## Testing
 
-The repository includes an xUnit test project covering:
+The test suite covers core business rules, advanced operations and SQL Server integration, including stock consistency, expiration rejection, payment balances, FEFO allocation, invoice snapshots, quarantine, notification states, audit protection and repeatable seeding.
 
-- Expired batch availability and insufficient stock.
-- Inclusive low-stock thresholds.
-- Sale total calculation and empty-sale validation.
-- Rejection of inactive user accounts during authentication.
+Run from the repository root:
 
-From the repository root:
-
-```bash
-dotnet test pharmacy-management-system.slnx
+```powershell
+dotnet build
+$env:NOVA_SQL_TEST_SERVER = '.\SQLEXPRESS'
+dotnet test
 ```
 
-The current tests use EF Core InMemory where needed; SQL Server integration tests are a separate next step. Test results have not been independently verified for this README update.
+Set `NOVA_SQL_TEST_SERVER` to an appropriate test-capable SQL Server instance. Without it, SQL Server-specific tests are skipped. Integration tests use disposable databases; do not point test tooling at a production environment.
 
-## Known limitations
+### Reported local verification
 
-- The repository currently contains a redundant nested copy of the application; it should be removed or excluded from compilation if it causes duplicate source or assembly errors.
-- The primary `HomeController` depends on `DashboardService` and `InventoryService`, but the current `Program.cs` does not register them with dependency injection. Register both as scoped services before exercising the dashboard.
-- Fresh-database role and administrator provisioning requires additional setup.
-- Build, migration and complete workflow verification are still required before deployment.
+| Check | Reported result |
+| :--- | :--- |
+| Build | 0 errors · 0 warnings |
+| Automated tests | 19 passed, including SQL Server integration |
+| Visual audit | 38 routes |
+| Responsive widths | 360 · 390 · 768 · 1024 · 1440 · 1920 px |
+| Document verification | A4 invoice · 80 mm receipt · financial report |
+| IDE compatibility | CLI build, Visual Studio MSBuild and HTTPS F5 launch |
 
-## Roadmap
+These results are from the developer's documented local implementation reports and [visual audit](docs/audit-visuel.md); they are not live CI results. Run the commands above to reproduce the checks on your environment.
 
-- [x] UML domain model and relational schema
-- [x] MVC controllers and Razor views
-- [x] EF Core migrations
-- [x] Inventory, procurement, sales and payment service code
-- [x] Authentication and role authorization code
-- [x] Dashboard and notification source code
-- [x] Initial automated business-rule tests
-- [ ] Repository cleanup and build verification
-- [ ] SQL Server integration tests and end-to-end validation
-- [ ] Repeatable development data seeding
-- [ ] CI pipeline and deployment documentation
-- [ ] Application screenshots and demonstration
+## Operational notes & limitations
+
+- The database backup feature requires an administrator password and a private, writable `Backup__Directory` configuration (or `Backup:Directory` in local User Secrets). Grant the SQL Server service the necessary filesystem access. Backup verification is not a substitute for a restore drill.
+- Refunds are recorded by Nova; external payment settlement is performed by the operator, not by an integrated payment gateway.
+- Custom logo upload and customer loyalty are not implemented.
+- Full screen-reader/WCAG review, physical thermal printing and production deployment hardening remain outside the verified scope.
+- The application is an academic demonstration, not a certified dispensing or clinical decision-support system.
 
 ## Author
 
-**Adam Moujtahid** — [GitHub](https://github.com/admoujta)
+**Adam Moujtahid**
 
 Academic software engineering project · 2026–2027
+
+[GitHub — admoujta](https://github.com/admoujta)
 
 ---
 
 <div align="center">
 
-Built with C#, ASP.NET Core MVC and SQL Server.
+<img src="pharmacy-management-system/wwwroot/images/branding/nova-icon.svg" alt="Nova mark" width="44" />
+
+**NOVA — La gestion pharmaceutique, réinventée.**
 
 </div>

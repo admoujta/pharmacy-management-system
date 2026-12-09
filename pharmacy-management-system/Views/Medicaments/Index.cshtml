@@ -1,65 +1,43 @@
-@model IEnumerable<pharmacy_management_system.Models.Medicament>
-
+@using pharmacy_management_system.ViewModels
+@model IEnumerable<pharmacy_management_system.Services.MedicineStock>
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Médicaments";
 }
-
-<h1>Index</h1>
-
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Nom)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.CodeBarres)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.PrixVente)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.SeuilAlerte)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IdCategorie)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Categorie)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.Nom)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.CodeBarres)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.PrixVente)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.SeuilAlerte)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.IdCategorie)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Categorie)
-            </td>
-            <td>
-                    <a asp-action="Edit" asp-route-id="@item.IdMedicament">Modifier</a> |
-                    <a asp-action="Details" asp-route-id="@item.IdMedicament">Détails</a> |
-                    <a asp-action="Delete" asp-route-id="@item.IdMedicament">Supprimer</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+<partial name="_ListHeader" model='new ListHeader("Médicaments", "Ajouter un médicament", "Ordre alphabétique", "Ordre alphabétique inverse", ("alertes", "Toutes les alertes"), ("rupture", "Rupture de stock"), ("faible", "Stock faible"), ("disponible", "En stock"))' />
+<section class="list-panel" aria-label="Médicaments">
+    @if (Model.Any())
+    {
+        <div class="table-responsive" tabindex="0" aria-label="Tableau défilant">
+            <table class="table nova-table">
+                <thead>
+                    <tr>
+                        <partial name="_SortHeading" model='("Médicament", false)' />
+                        <th scope="col">Code-barres</th>
+                        <th scope="col">Catégorie</th>
+                        <th class="num" scope="col">Prix de vente</th>
+                        <th class="num" scope="col">Disponible / seuil</th>
+                        <th scope="col">Prochaine échéance</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><strong>@item.Name</strong></td>
+                            <td>@item.Barcode</td>
+                            <td>@item.Category</td>
+                            <td class="num">@item.Price.ToString("N2") MAD</td>
+                            <td class="num">@item.Units.ToString("N0") / @item.Threshold.ToString("N0")</td>
+                            <td>@(item.NextExpiry?.ToString("dd/MM/yyyy") ?? "—")</td>
+                            <td><span class="badge @(item.Units == 0 ? "bg-danger" : item.Units <= item.Threshold ? "bg-warning" : "bg-success")">@(item.Units == 0 ? "Rupture de stock" : item.Units <= item.Threshold ? "Stock faible" : "En stock")</span></td>
+                            <td><partial name="_RowActions" model='new RowActions(item.Id)' /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_ListFooter" />
+</section>

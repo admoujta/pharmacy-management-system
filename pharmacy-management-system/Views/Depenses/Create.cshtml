@@ -1,0 +1,11 @@
+@model pharmacy_management_system.ViewModels.ExpenseInput
+@{ ViewData["Title"] = "Nouvelle dépense"; }
+<header class="page-heading"><div><h1>Nouvelle dépense</h1><p>Enregistrez une sortie de trésorerie.</p></div></header>
+<form asp-action="Create" method="post" class="form-grid panel form-panel">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="Libelle" class="form-label">Libellé</label><input asp-for="Libelle" class="form-control" maxlength="150" required /></div>
+    <div class="mb-3"><label asp-for="Categorie" class="form-label">Catégorie</label><input asp-for="Categorie" class="form-control" maxlength="50" required /></div>
+    <div class="mb-3"><label asp-for="Montant" class="form-label">Montant payé (MAD)</label><input asp-for="Montant" type="number" step=".01" min=".01" class="form-control" required /></div>
+    <div class="mb-3"><label asp-for="Date" class="form-label">Date du paiement</label><input asp-for="Date" class="form-control" required /></div>
+    <div class="action-group"><button class="btn btn-primary" type="submit">Enregistrer</button><a class="btn btn-outline-secondary" asp-action="Index">Annuler</a></div>
+</form>

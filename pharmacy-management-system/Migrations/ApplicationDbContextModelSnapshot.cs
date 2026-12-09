@@ -104,6 +104,181 @@ namespace pharmacy_management_system.Migrations
                     b.ToTable("Clients");
                 });
 
+            modelBuilder.Entity("pharmacy_management_system.Models.ComptageStock", b =>
+                {
+                    b.Property<int>("SessionInventaireId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdLot")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Attendu")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Compte")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Compteur")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("CompteurId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("DernierMouvement")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Lot")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Produit")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.HasKey("SessionInventaireId", "IdLot");
+
+                    b.ToTable("ComptagesStock");
+                });
+
+            modelBuilder.Entity("pharmacy_management_system.Models.Depense", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("Annulation")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Categorie")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Employe")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("EmployeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Libelle")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<decimal>("Montant")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("MotifAnnulation")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Date");
+
+                    b.ToTable("Depenses");
+                });
+
+            modelBuilder.Entity("pharmacy_management_system.Models.EntreeAudit", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(48)
+                        .HasColumnType("nvarchar(48)");
+
+                    b.Property<string>("Cible")
+                        .IsRequired()
+                        .HasMaxLength(48)
+                        .HasColumnType("nvarchar(48)");
+
+                    b.Property<DateTime>("DateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Employe")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("EmployeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Requete")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DateUtc");
+
+                    b.ToTable("JournalAudit", null, t =>
+                        {
+                            t.HasTrigger("TR_JournalAudit_AjoutSeul");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("pharmacy_management_system.Models.Facture", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Client")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("Emission")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EmployeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdVente")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Instantane")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Montant")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdVente")
+                        .IsUnique();
+
+                    b.ToTable("Factures");
+                });
+
             modelBuilder.Entity("pharmacy_management_system.Models.Fournisseur", b =>
                 {
                     b.Property<int>("IdFournisseur")
@@ -251,6 +426,79 @@ namespace pharmacy_management_system.Migrations
                     b.ToTable("Medicaments");
                 });
 
+            modelBuilder.Entity("pharmacy_management_system.Models.MouvementStock", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Employe")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("EmployeId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Historique")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("IdLot")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Lot")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Produit")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<int>("Quantite")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Reference")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("StockApres")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdLot", "Id");
+
+                    b.ToTable("MouvementsStock");
+                });
+
+            modelBuilder.Entity("pharmacy_management_system.Models.NotificationLue", b =>
+                {
+                    b.Property<int>("EmployeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Cle")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("EmployeId", "Cle");
+
+                    b.ToTable("NotificationsLues");
+                });
+
             modelBuilder.Entity("pharmacy_management_system.Models.Paiement", b =>
                 {
                     b.Property<int>("IdPaiement")
@@ -279,6 +527,108 @@ namespace pharmacy_management_system.Migrations
                     b.ToTable("Paiements");
                 });
 
+            modelBuilder.Entity("pharmacy_management_system.Models.ParametresPharmacie", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Adresse")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Courriel")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<string>("IdentifiantFiscal")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Nom")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("PiedFacture")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<string>("Telephone")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Parametres");
+                });
+
+            modelBuilder.Entity("pharmacy_management_system.Models.RetourVente", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Avoir")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Employe")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("EmployeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdLigneVente")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdLot")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdVente")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Lot")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Mode")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Motif")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Produit")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<int>("Quantite")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Remboursement")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdLigneVente");
+
+                    b.HasIndex("IdVente");
+
+                    b.ToTable("RetoursVente");
+                });
+
             modelBuilder.Entity("pharmacy_management_system.Models.Role", b =>
                 {
                     b.Property<int>("IdRole")
@@ -298,6 +648,84 @@ namespace pharmacy_management_system.Migrations
                     b.HasKey("IdRole");
 
                     b.ToTable("Roles");
+                });
+
+            modelBuilder.Entity("pharmacy_management_system.Models.Sauvegarde", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Employe")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("EmployeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Fichier")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Statut")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Sauvegardes");
+                });
+
+            modelBuilder.Entity("pharmacy_management_system.Models.SessionInventaire", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Auteur")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("AuteurId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("Cloture")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Libelle")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateTime>("Ouverture")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Statut")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Validateur")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("ValidateurId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SessionsInventaire");
                 });
 
             modelBuilder.Entity("pharmacy_management_system.Models.Utilisateur", b =>
@@ -399,6 +827,15 @@ namespace pharmacy_management_system.Migrations
                     b.Navigation("Fournisseur");
 
                     b.Navigation("Utilisateur");
+                });
+
+            modelBuilder.Entity("pharmacy_management_system.Models.ComptageStock", b =>
+                {
+                    b.HasOne("pharmacy_management_system.Models.SessionInventaire", null)
+                        .WithMany("Comptages")
+                        .HasForeignKey("SessionInventaireId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("pharmacy_management_system.Models.LigneApprovisionnement", b =>
@@ -504,6 +941,11 @@ namespace pharmacy_management_system.Migrations
             modelBuilder.Entity("pharmacy_management_system.Models.Approvisionnement", b =>
                 {
                     b.Navigation("Lignes");
+                });
+
+            modelBuilder.Entity("pharmacy_management_system.Models.SessionInventaire", b =>
+                {
+                    b.Navigation("Comptages");
                 });
 
             modelBuilder.Entity("pharmacy_management_system.Models.Vente", b =>

@@ -15,7 +15,8 @@ public sealed class ForcePasswordChangeFilter : IAsyncAuthorizationFilter
             return Task.CompletedTask;
 
         var action = context.ActionDescriptor as ControllerActionDescriptor;
-        if (action?.ControllerTypeInfo.AsType() == typeof(AccountController))
+        if (action?.ControllerTypeInfo.AsType() == typeof(AccountController) &&
+            action.ActionName is nameof(AccountController.ChangePassword) or nameof(AccountController.Logout))
             return Task.CompletedTask;
 
         context.Result = new RedirectToActionResult(

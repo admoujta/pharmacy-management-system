@@ -1,0 +1,28 @@
+@model IEnumerable<pharmacy_management_system.Models.Sauvegarde>
+@{ ViewData["Title"] = "Sauvegardes SQL Server"; }
+<header class="page-heading"><div><h1>Sauvegardes SQL Server</h1><p>Les archives sont conservées dans le répertoire privé configuré sur le serveur.</p></div></header>
+@if (ViewBag.Configured == true)
+{
+    <form asp-action="Create" method="post" class="panel form-panel mb-3">
+        <div class="mb-3"><label for="motDePasse" class="form-label">Confirmez votre mot de passe</label>
+            <input name="motDePasse" id="motDePasse" type="password" autocomplete="current-password" class="form-control" maxlength="128" required /></div>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-database-down"></i> Créer et vérifier une sauvegarde</button>
+    </form>
+}
+else
+{
+    <div class="alert alert-info">Configurez le répertoire privé de sauvegarde côté serveur pour activer la création d’archives.</div>
+}
+<section class="list-panel">
+    <div class="table-responsive"><table class="table nova-table">
+        <thead><tr><th>Date</th><th>Fichier</th><th>Employé</th><th>Statut</th></tr></thead>
+        <tbody>
+            @foreach (var row in Model)
+            {
+                <tr><td>@row.Date.ToString("g")</td><td>@row.Fichier</td><td>@row.Employe</td>
+                    <td><span class="badge @(row.Statut == "Vérifiée" ? "bg-success" : row.Statut == "Échec" ? "bg-danger" : "bg-warning")">@row.Statut</span></td></tr>
+            }
+        </tbody>
+    </table></div>
+    <partial name="_ListFooter" />
+</section>

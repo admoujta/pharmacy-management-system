@@ -2,7 +2,13 @@
 @{
     ViewData["Title"] = "Recherche";
     string query = ViewBag.Query;
-    var labels = new Dictionary<string, string> { ["Clients"] = "Clients", ["Ventes"] = "Ventes", ["Paiements"] = "Paiements", ["Medicaments"] = "Médicaments", ["Caisse"] = "Médicaments en caisse", ["Lots"] = "Lots", ["Fournisseurs"] = "Fournisseurs" };
+    var labels = new Dictionary<string, string>
+    {
+        ["Clients"] = "Clients", ["Ventes"] = "Ventes", ["Paiements"] = "Paiements",
+        ["Medicaments"] = "Médicaments", ["Caisse"] = "Médicaments en caisse", ["Lots"] = "Lots",
+        ["Fournisseurs"] = "Fournisseurs", ["Categories"] = "Catégories", ["Approvisionnements"] = "Approvisionnements",
+        ["Utilisateurs"] = "Utilisateurs", ["Roles"] = "Rôles"
+    };
 }
 <header class="page-heading"><div><h1>Recherche</h1>
     @if (query.Length > 0) { <p>Résultats pour « @query »</p> }

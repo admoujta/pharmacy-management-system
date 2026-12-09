@@ -1,0 +1,21 @@
+@using pharmacy_management_system.ViewModels
+@model IEnumerable<pharmacy_management_system.Models.Facture>
+@{ ViewData["Title"] = "Factures"; }
+<header class="page-heading"><div><h1>Factures</h1><p>Historique des factures émises pour les ventes validées.</p></div><a class="btn btn-outline-secondary" asp-controller="Ventes" asp-action="Index" asp-route-filtre="Valide">Ventes validées</a></header>
+<form method="get" asp-action="Index" class="list-toolbar">
+    <label class="list-search"><span class="visually-hidden">Client ou numéro</span><i class="bi bi-search"></i>
+        <input name="q" value="@Context.Request.Query["q"]" class="form-control" type="search" maxlength="100" placeholder="Client, facture ou vente" /></label>
+    <label><span class="visually-hidden">Trier</span><select name="tri" class="form-select"><option value="">Plus récentes</option><option value="inverse" selected='@(Context.Request.Query["tri"] == "inverse")'>Plus anciennes</option></select></label>
+    <button class="btn btn-outline-secondary" type="submit">Appliquer</button>
+</form>
+<section class="list-panel">
+    <div class="table-responsive"><table class="table nova-table"><thead><tr><th>Facture</th><partial name="_SortHeading" model='("Émission", true)' /><th>Client</th><th class="num">Montant</th><th>PDF</th></tr></thead>
+    <tbody>
+    @foreach (var row in Model)
+    {
+        <tr><td><a asp-action="Details" asp-route-id="@row.Id">N° @row.Id.ToString("D7")</a></td><td>@row.Emission.ToString("d")</td>
+            <td>@row.Client</td><td class="num">@row.Montant.ToString("N2") MAD</td><td><a asp-action="Pdf" asp-route-id="@row.Id" class="btn btn-outline-primary btn-sm">PDF A4</a></td></tr>
+    }
+    </tbody></table></div>
+    <partial name="_ListFooter" />
+</section>

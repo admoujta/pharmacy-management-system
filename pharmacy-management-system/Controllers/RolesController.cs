@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using pharmacy_management_system.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using pharmacy_management_system.Models;
@@ -17,11 +18,19 @@ namespace pharmacy_management_system.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index([FromQuery] ListQuery options)
         {
-            return View(await _context.Roles
-                .OrderBy(r => r.NomRole)
-                .ToListAsync());
+            var query = _context.Roles.AsNoTracking();
+            var q = options.Search;
+            if (q.Length > 0)
+                query = query.Where(m => m.NomRole.Contains(q) || (m.Description != null && m.Description.Contains(q)));
+
+            if (options.Filtre == "attribue")
+                query = query.Where(m => _context.Utilisateurs.Any(u => u.IdRole == m.IdRole));
+            else if (options.Filtre == "libre")
+                query = query.Where(m => !_context.Utilisateurs.Any(u => u.IdRole == m.IdRole));
+
+            return await this.ListViewAsync(query.SortBy(m => m.NomRole, m => m.IdRole, options.Reverse), options);
         }
 
         public async Task<IActionResult> Details(int? id)
@@ -55,6 +64,7 @@ namespace pharmacy_management_system.Controllers
                 _context.Roles.Add(role);
                 await _context.SaveChangesAsync();
 
+                TempData["Success"] = "Rôle ajouté.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -106,6 +116,7 @@ namespace pharmacy_management_system.Controllers
 
                 await _context.SaveChangesAsync();
 
+                TempData["Success"] = "Rôle modifié.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -166,6 +177,7 @@ namespace pharmacy_management_system.Controllers
 
             await _context.SaveChangesAsync();
 
+            TempData["Success"] = "Rôle supprimé.";
             return RedirectToAction(nameof(Index));
         }
 

@@ -9,14 +9,10 @@
         (IEnumerable<VentePaiementOption>)ViewBag.Ventes;
 }
 
-<h1>Nouveau paiement</h1>
+<header class="page-heading"><div><h1>Nouveau paiement</h1><p>Enregistrer un encaissement pour une vente validée.</p></div></header>
 
-<p class="text-muted">
-    Enregistrer un encaissement pour une vente validée.
-</p>
-
-<hr />
-
+<div class="module-view">
+<section class="panel">
 @if (!ventes.Any())
 {
     <div class="alert alert-info">
@@ -31,14 +27,14 @@
 }
 else
 {
-    <form asp-action="Create" method="post">
+    <form asp-action="Create" method="post" class="form-grid" data-confirm="Confirmer ce paiement ?">
 
         <div asp-validation-summary="All"
              class="text-danger"></div>
 
         <div class="mb-3">
 
-            <label asp-for="IdVente" class="form-label">
+            <label for="vente" class="form-label">
                 Vente
             </label>
 
@@ -125,7 +121,7 @@ else
 
         <div class="mb-3">
 
-            <label asp-for="Montant" class="form-label">
+            <label for="montant" class="form-label">
                 Montant du paiement (DH)
             </label>
 
@@ -181,20 +177,23 @@ else
 
         </div>
 
-        <button type="submit"
-                id="enregistrer"
-                class="btn btn-success">
+        <div class="action-group">
+            <button type="submit"
+                    id="enregistrer"
+                    class="btn btn-success">
 
-            Enregistrer le paiement
+                Enregistrer le paiement
 
-        </button>
+            </button>
 
-        <a asp-action="Index" class="btn btn-secondary">
-            Annuler
-        </a>
-
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                Annuler
+            </a>
+        </div>
     </form>
 }
+</section>
+</div>
 
 @section Scripts {
 
@@ -293,11 +292,6 @@ else
                 .addEventListener("submit", function (event) {
 
                     if (!verifierMontant()) {
-                        event.preventDefault();
-                        return;
-                    }
-
-                    if (!confirm("Confirmer ce paiement ?")) {
                         event.preventDefault();
                     }
                 });

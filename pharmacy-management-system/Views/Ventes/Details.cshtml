@@ -4,24 +4,10 @@
     ViewData["Title"] = "Détails de la vente";
 }
 
-<h1>Détails de la vente</h1>
+<header class="page-heading"><div><h1>Détails de la vente</h1></div></header>
 
-@if (TempData["Success"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["Success"]
-    </div>
-}
-
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger">
-        @TempData["Error"]
-    </div>
-}
-
-<hr />
-
+<div class="module-view">
+<section class="panel">
 <dl class="row">
 
     <dt class="col-sm-3">Référence</dt>
@@ -137,7 +123,7 @@
           asp-route-id="@Model.IdVente"
           method="post"
           class="d-inline"
-          onsubmit="return confirm('Confirmer la vente et la diminution du stock ?');">
+          data-confirm="Confirmer la vente et la diminution du stock ?">
 
         <button type="submit" class="btn btn-success">
             Valider la vente
@@ -159,10 +145,23 @@
 }
 else
 {
-    <div class="alert alert-info">
-        Cette vente est validée.
-        Elle ne peut plus être modifiée ou supprimée.
-    </div>
+    <a asp-action="Receipt" asp-route-id="@Model.IdVente" class="btn btn-outline-primary">
+        <i class="bi bi-printer" aria-hidden="true"></i> Reçu de vente
+    </a>
+    @if (ViewBag.Facture is int facture)
+    {
+        <a asp-controller="Factures" asp-action="Details" asp-route-id="@facture" class="btn btn-outline-primary">Voir la facture</a>
+    }
+    else
+    {
+        <form asp-controller="Factures" asp-action="Emettre" asp-route-vente="@Model.IdVente" method="post" class="d-inline">
+            <button class="btn btn-outline-primary" type="submit">Émettre une facture</button>
+        </form>
+    }
+    @if (User.IsInRole("Administrateur"))
+    {
+        <a asp-controller="Retours" asp-action="Create" asp-route-vente="@Model.IdVente" class="btn btn-outline-secondary">Enregistrer un retour</a>
+    }
 }
 
 <a asp-action="Index" class="btn btn-secondary">
@@ -181,6 +180,17 @@ else
     <hr />
 
     <h3>Situation financière</h3>
+    pharmacy_management_system.Services.SaleBalance balance = ViewBag.Balance;
+    @if (balance.Avoirs > 0)
+    {
+        <p>Avoirs : @balance.Avoirs.ToString("N2") MAD · Remboursements : @balance.Remboursements.ToString("N2") MAD · Total net : @balance.Net.ToString("N2") MAD</p>
+        <ul>
+        @foreach (var retour in (IEnumerable<pharmacy_management_system.Models.RetourVente>)ViewBag.Retours)
+        {
+            <li>@retour.Date.ToString("d") · @retour.Produit · @retour.Quantite en quarantaine</li>
+        }
+        </ul>
+    }
 
     <div class="row mb-3">
 
@@ -256,7 +266,8 @@ else
 
     <h4 class="mt-4">Historique des paiements</h4>
 
-    <table class="table table-striped">
+    <div class="table-responsive" tabindex="0" aria-label="Tableau défilant">
+<table class="table table-striped">
 
         <thead>
             <tr>
@@ -319,4 +330,7 @@ else
         </tbody>
 
     </table>
+</div>
 }
+</section>
+</div>

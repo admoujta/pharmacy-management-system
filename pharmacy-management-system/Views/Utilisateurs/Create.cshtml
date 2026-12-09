@@ -4,14 +4,14 @@
     ViewData["Title"] = "Ajouter un utilisateur";
 }
 
-<h1>Ajouter un utilisateur</h1>
+<header class="page-heading"><div><h1>Ajouter un utilisateur</h1></div></header>
 
-<hr />
-
+<div class="module-view">
+<section class="panel form-panel">
 <div class="row">
     <div class="col-md-6">
 
-        <form asp-action="Create" method="post">
+        <form asp-action="Create" method="post" class="form-grid">
 
             <div asp-validation-summary="All"
                  class="text-danger"></div>
@@ -79,17 +79,20 @@
                       class="text-danger"></span>
             </div>
 
-            <button type="submit" class="btn btn-success">
-                Enregistrer
-            </button>
+            <div class="action-group">
+                <button type="submit" class="btn btn-success">
+                    Enregistrer
+                </button>
 
-            <a asp-action="Index" class="btn btn-secondary">
-                Annuler
-            </a>
-
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    Annuler
+                </a>
+            </div>
         </form>
 
     </div>
+</div>
+</section>
 </div>
 
 @section Scripts {

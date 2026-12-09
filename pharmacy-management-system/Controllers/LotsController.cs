@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using System.Data;
+using pharmacy_management_system.ViewModels;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using pharmacy_management_system.Models;
@@ -19,13 +21,25 @@ namespace pharmacy_management_system.Controllers
         }
 
         // GET: Lots
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index([FromQuery] ListQuery options)
         {
-            var lots = await _context.Lots
-                .Include(l => l.Medicament)
-                .ToListAsync();
+            IQueryable<Lot> query = _context.Lots.AsNoTracking().Include(l => l.Medicament);
+            var q = options.Search;
+            if (q.Length > 0)
+                query = query.Where(m => m.NumeroLot.Contains(q) || m.Medicament.Nom.Contains(q) || m.Medicament.CodeBarres.Contains(q));
 
-            return View(lots);
+            var today = DateTime.Today;
+            if (options.Filtre == "perimes")
+                query = query.Where(l => l.DatePeremption < today && l.QuantiteStock > 0);
+            else if (int.TryParse(options.Filtre, out var days) && days is 30 or 60 or 90)
+            {
+                var cutoff = today.AddDays(days + 1);
+                query = query.Where(l => l.DatePeremption >= today && l.DatePeremption < cutoff && l.QuantiteStock > 0);
+            }
+            else if (options.Filtre == "vides")
+                query = query.Where(l => l.QuantiteStock == 0);
+
+            return await this.ListViewAsync(query.SortBy(m => m.DatePeremption, m => m.IdLot, options.Reverse), options);
         }
 
         // GET: Lots/Details/5
@@ -56,7 +70,7 @@ namespace pharmacy_management_system.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            [Bind("NumeroLot,DatePeremption,QuantiteStock,IdMedicament")]
+            [Bind("NumeroLot,DatePeremption,IdMedicament")]
             Lot lot)
         {
             await ValiderLot(lot);
@@ -67,6 +81,7 @@ namespace pharmacy_management_system.Controllers
                 _context.Lots.Add(lot);
                 await _context.SaveChangesAsync();
 
+                TempData["Success"] = "Lot ajouté.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -96,7 +111,7 @@ namespace pharmacy_management_system.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
             int id,
-            [Bind("IdLot,NumeroLot,DatePeremption,QuantiteStock,IdMedicament")]
+            [Bind("IdLot,NumeroLot,DatePeremption,IdMedicament")]
             Lot lot)
         {
             if (id != lot.IdLot)
@@ -108,14 +123,25 @@ namespace pharmacy_management_system.Controllers
             {
                 try
                 {
+                    await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
                     var existant = await _context.Lots.FindAsync(id);
                     if (existant == null)
                         return NotFound();
+
+                    if (existant.IdMedicament != lot.IdMedicament &&
+                        (existant.QuantiteStock > 0 || await UtiliseDansTransactionAsync(id)))
+                    {
+                        ModelState.AddModelError(nameof(Lot.IdMedicament),
+                            "Un lot en stock ou utilisé dans une transaction ne peut pas changer de médicament.");
+                        ChargerMedicaments(lot.IdMedicament);
+                        return View(lot);
+                    }
 
                     existant.NumeroLot = lot.NumeroLot;
                     existant.DatePeremption = lot.DatePeremption;
                     existant.IdMedicament = lot.IdMedicament;
                     await _context.SaveChangesAsync();
+                    await transaction.CommitAsync();
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -125,6 +151,7 @@ namespace pharmacy_management_system.Controllers
                     throw;
                 }
 
+                TempData["Success"] = "Lot modifié.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -154,6 +181,7 @@ namespace pharmacy_management_system.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
+            await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
             var lot = await _context.Lots
                 .Include(l => l.Medicament)
                 .FirstOrDefaultAsync(l => l.IdLot == id);
@@ -161,26 +189,25 @@ namespace pharmacy_management_system.Controllers
             if (lot == null)
                 return NotFound();
 
-            bool utiliseDansVente = await _context.LignesVente
-                .AnyAsync(l => l.IdLot == id);
-
-            bool utiliseDansApprovisionnement =
-                await _context.LignesApprovisionnement
-                .AnyAsync(l => l.IdLot == id);
-
-            if (utiliseDansVente || utiliseDansApprovisionnement)
+            if (lot.QuantiteStock > 0 || await UtiliseDansTransactionAsync(id))
             {
                 ModelState.AddModelError("",
-                    "Impossible de supprimer un lot utilisé dans une transaction.");
+                    "Impossible de supprimer un lot en stock ou utilisé dans une transaction.");
 
                 return View("Delete", lot);
             }
 
             _context.Lots.Remove(lot);
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
 
+            TempData["Success"] = "Lot supprimé.";
             return RedirectToAction(nameof(Index));
         }
+
+        private async Task<bool> UtiliseDansTransactionAsync(int id) =>
+            await _context.LignesVente.AnyAsync(line => line.IdLot == id) ||
+            await _context.LignesApprovisionnement.AnyAsync(line => line.IdLot == id);
 
         private bool LotExists(int id)
         {

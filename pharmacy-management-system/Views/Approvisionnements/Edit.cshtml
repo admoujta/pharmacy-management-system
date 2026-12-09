@@ -4,10 +4,10 @@
     ViewData["Title"] = "Modifier un approvisionnement";
 }
 
-<h1>Modifier un approvisionnement</h1>
+<header class="page-heading"><div><h1>Modifier un approvisionnement</h1></div></header>
 
-<hr />
-
+<div class="module-view">
+<section class="panel">
 <form asp-action="Edit"
       asp-route-id="@Model.IdApprovisionnement"
       method="post">
@@ -23,6 +23,8 @@
     </a>
 
 </form>
+</section>
+</div>
 
 @section Scripts {
     @{

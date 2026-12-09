@@ -1,0 +1,33 @@
+@using pharmacy_management_system.Services
+@model IEnumerable<pharmacy_management_system.Models.MouvementStock>
+@{ ViewData["Title"] = "Mouvements de stock"; }
+<header class="page-heading"><div><h1>Mouvements de stock</h1><p>Entrées, sorties, ajustements et mises en quarantaine par lot.</p></div></header>
+<form asp-action="Index" method="get" class="list-toolbar">
+    <input type="hidden" name="lot" value="@Context.Request.Query["lot"]" />
+    <label class="list-search"><span class="visually-hidden">Produit, lot ou employé</span><i class="bi bi-search"></i><input class="form-control" type="search" name="q" placeholder="Produit, lot ou employé" maxlength="100" value="@Context.Request.Query["q"]" /></label>
+    <label><span class="visually-hidden">Type</span><select class="form-select" name="filtre"><option value="">Tous les types</option>
+        @foreach (var type in new[] { OperationsLog.Vente, OperationsLog.Approvisionnement, OperationsLog.Inventaire, OperationsLog.Quarantaine })
+        { <option selected="@(Context.Request.Query["filtre"] == type)">@type</option> }
+    </select></label>
+    <button class="btn btn-outline-secondary" type="submit">Appliquer</button>
+</form>
+<section class="list-panel">
+    <div class="table-responsive"><table class="table nova-table">
+        <thead><tr><th>Date</th><th>Médicament / lot</th><th>Transaction</th><th class="num">Quantité</th><th class="num">Stock après</th><th>Employé</th></tr></thead>
+        <tbody>
+        @foreach (var row in Model)
+        {
+            var destination = row.Type switch { OperationsLog.Vente => "Ventes", OperationsLog.Approvisionnement => "Approvisionnements", OperationsLog.Inventaire => "Inventaires", _ => "Retours" };
+            <tr><td>@row.Date.ToString("g")</td><td><strong>@row.Produit</strong><small class="d-block">@row.Lot</small></td>
+                <td>
+                    @if (destination != "Retours" || User.IsInRole("Administrateur"))
+                    { <a asp-controller="@destination" asp-action="Details" asp-route-id="@row.Reference">@row.Type #@row.Reference</a> }
+                    else { <span>@row.Type #@row.Reference</span> }
+                </td>
+                <td class="num">@row.Quantite.ToString("+0;-0;0")</td><td class="num">@(row.StockApres?.ToString() ?? "—")</td>
+                <td>@row.Employe @if (row.Historique) { <small class="d-block text-muted">Auteur de la transaction historique</small> }</td></tr>
+        }
+        </tbody>
+    </table></div>
+    <partial name="_ListFooter" />
+</section>

@@ -7,6 +7,9 @@ using System.Security.Claims;
 using pharmacy_management_system.Services;
 using pharmacy_management_system.ViewModels;
 using pharmacy_management_system.Security;
+using pharmacy_management_system.Data;
+using Microsoft.EntityFrameworkCore;
+using pharmacy_management_system.Models;
 
 namespace pharmacy_management_system.Controllers
 {
@@ -15,9 +18,27 @@ namespace pharmacy_management_system.Controllers
     {
         private readonly AuthService _authService;
 
-        public AccountController(AuthService authService)
+        private readonly ApplicationDbContext _db;
+
+        public AccountController(AuthService authService, ApplicationDbContext db)
         {
             _authService = authService;
+            _db = db;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Profile()
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id))
+                return Challenge();
+
+            var profile = await _db.Utilisateurs.AsNoTracking()
+                .Where(user => user.IdUtilisateur == id)
+                .Select(user => new AccountProfile(user.Prenom + " " + user.Nom,
+                    user.Email, user.Telephone, user.Role.NomRole))
+                .SingleOrDefaultAsync(HttpContext.RequestAborted);
+
+            return profile is null ? NotFound() : View(profile);
         }
 
         // GET: Account/Login
@@ -62,6 +83,7 @@ namespace pharmacy_management_system.Controllers
 
             var principal =
                 _authService.CreerIdentite(utilisateur);
+            await JournaliserSessionAsync("Connexion", utilisateur.IdUtilisateur, principal.Identity?.Name);
 
             var properties = new AuthenticationProperties
             {
@@ -92,10 +114,23 @@ namespace pharmacy_management_system.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
+            if (int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var employeeId))
+                await JournaliserSessionAsync("Déconnexion", employeeId, User.Identity?.Name);
             await HttpContext.SignOutAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme);
 
             return RedirectToAction(nameof(Login));
+        }
+
+        private async Task JournaliserSessionAsync(string action, int employeeId, string? employee)
+        {
+            _db.JournalAudit.Add(new EntreeAudit
+            {
+                DateUtc = DateTime.UtcNow, EmployeId = employeeId,
+                Employe = OperationsLog.Limiter(employee ?? "", 200), Action = action, Cible = "Session",
+                Reference = employeeId.ToString(), Requete = OperationsLog.Limiter(HttpContext.TraceIdentifier, 100)
+            });
+            await _db.SaveChangesAsync(HttpContext.RequestAborted);
         }
 
         // GET: Account/AccessDenied

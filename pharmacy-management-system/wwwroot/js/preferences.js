@@ -1,7 +1,10 @@
 (() => {
+    const root = document.documentElement;
+    const systemTheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    root.dataset.bsTheme = systemTheme;
     try {
-        document.documentElement.dataset.bsTheme = localStorage.getItem('nova-theme') === 'dark' ? 'dark' : 'light';
-        document.documentElement.classList.toggle('nav-collapsed', localStorage.getItem('nova-sidebar') === 'collapsed');
+        root.dataset.bsTheme = localStorage.getItem('nova-theme') || systemTheme;
+        root.classList.toggle('nav-collapsed', localStorage.getItem('nova-sidebar') === 'collapsed');
     } catch {
         // Browser storage is optional.
     }

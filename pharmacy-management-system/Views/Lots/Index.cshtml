@@ -1,84 +1,45 @@
+@using pharmacy_management_system.ViewModels
 @model IEnumerable<pharmacy_management_system.Models.Lot>
-
 @{
-    ViewData["Title"] = "Gestion des lots";
+    ViewData["Title"] = "Lots et stocks";
 }
-
-<h1>Gestion des lots</h1>
-
-<p>
-    <a asp-action="Create" class="btn btn-success">
-        Ajouter un lot
-    </a>
-</p>
-
-<table class="table table-striped table-hover">
-    <thead>
-        <tr>
-            <th>Numéro du lot</th>
-            <th>Médicament</th>
-            <th>Date de péremption</th>
-            <th>Stock</th>
-            <th>État</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@item.NumeroLot</td>
-
-                <td>@item.Medicament?.Nom</td>
-
-                <td>
-                    @item.DatePeremption.ToString("dd/MM/yyyy")
-                </td>
-
-                <td>@item.QuantiteStock</td>
-
-                <td>
-                    @if (item.DatePeremption.Date < DateTime.Today)
+<partial name="_ListHeader" model='new ListHeader("Lots et stocks", "Ajouter un lot", "Échéance la plus proche", "Échéance la plus lointaine", ("30", "Dans les 30 jours"), ("60", "Dans les 60 jours"), ("90", "Dans les 90 jours"), ("perimes", "Périmés avec stock"), ("vides", "Lots épuisés"))' />
+<section class="list-panel" aria-label="Lots et stocks">
+    @if (Model.Any())
+    {
+        <div class="table-responsive" tabindex="0" aria-label="Tableau défilant">
+            <table class="table nova-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Lot</th>
+                        <th scope="col">Médicament</th>
+                        <th scope="col">Code-barres</th>
+                        <th class="num" scope="col">Stock physique</th>
+                        <th class="num" scope="col">Disponible</th>
+                        <partial name="_SortHeading" model='("Péremption", false)' />
+                        <th scope="col">Statut</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
                     {
-                        <span class="badge bg-danger">
-                            Périmé
-                        </span>
+                        var expired = item.EstPerime();
+                        var soon = item.DatePeremption.Date <= DateTime.Today.AddDays(30);
+                        <tr>
+                            <td><strong>@item.NumeroLot</strong></td>
+                            <td>@item.Medicament.Nom</td>
+                            <td>@item.Medicament.CodeBarres</td>
+                            <td class="num">@item.QuantiteStock.ToString("N0")</td>
+                            <td class="num">@(expired ? 0 : item.QuantiteStock)</td>
+                            <td>@item.DatePeremption.ToString("dd/MM/yyyy")</td>
+                            <td><span class="badge @(expired ? "bg-danger" : item.QuantiteStock == 0 ? "bg-secondary" : soon ? "bg-warning" : "bg-success")">@(expired ? "Périmé" : item.QuantiteStock == 0 ? "Épuisé" : soon ? "Péremption proche" : "En stock")</span></td>
+                            <td><partial name="_RowActions" model='new RowActions(item.IdLot)' /></td>
+                        </tr>
                     }
-                    else if (item.QuantiteStock == 0)
-                    {
-                        <span class="badge bg-warning text-dark">
-                            Rupture
-                        </span>
-                    }
-                    else
-                    {
-                        <span class="badge bg-success">
-                            Disponible
-                        </span>
-                    }
-                </td>
-
-                <td>
-                    <a asp-action="Edit"
-                       asp-route-id="@item.IdLot"
-                       class="btn btn-sm btn-primary">
-                        Modifier
-                    </a>
-
-                    <a asp-action="Details"
-                       asp-route-id="@item.IdLot"
-                       class="btn btn-sm btn-info">
-                        Détails
-                    </a>
-
-                    <a asp-action="Delete"
-                       asp-route-id="@item.IdLot"
-                       class="btn btn-sm btn-danger">
-                        Supprimer
-                    </a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_ListFooter" />
+</section>

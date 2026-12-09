@@ -1,0 +1,32 @@
+@model pharmacy_management_system.Models.Client
+@{
+    ViewData["Title"] = "Historique des achats";
+    var sales = (IReadOnlyList<pharmacy_management_system.Models.Vente>)ViewBag.Achats;
+    int current = ViewBag.PageActuelle;
+    int pages = ViewBag.Pages;
+}
+<header class="page-heading"><div><h1>Historique des achats</h1><p>@Model.Prenom @Model.Nom</p></div>
+    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.IdClient">Retour à la fiche</a></header>
+<section class="list-panel">
+    @if (sales.Count == 0) { <div class="empty-state"><i class="bi bi-bag"></i><p>Aucune vente validée pour ce client.</p></div> }
+    else
+    {
+        <div class="table-responsive"><table class="table nova-table">
+            <thead><tr><th>Vente</th><th>Date</th><th>Montant initial</th></tr></thead>
+            <tbody>
+            @foreach (var sale in sales)
+            {
+                <tr><td><a asp-controller="Ventes" asp-action="Details" asp-route-id="@sale.IdVente">Vente #@sale.IdVente</a></td>
+                    <td>@sale.DateVente.ToString("d")</td><td>@sale.MontantTotal.ToString("N2") MAD</td></tr>
+            }
+            </tbody>
+        </table></div>
+    }
+    @if (pages > 1)
+    {
+        <nav class="list-pagination" aria-label="Pages des achats"><span>Page @current sur @pages</span>
+            @if (current > 1) { <a class="btn btn-outline-secondary" asp-route-id="@Model.IdClient" asp-route-page="@(current - 1)">Précédent</a> }
+            @if (current < pages) { <a class="btn btn-outline-secondary" asp-route-id="@Model.IdClient" asp-route-page="@(current + 1)">Suivant</a> }
+        </nav>
+    }
+</section>

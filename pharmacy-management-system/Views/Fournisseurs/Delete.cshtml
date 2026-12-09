@@ -4,12 +4,10 @@
     ViewData["Title"] = "Supprimer un fournisseur";
 }
 
-<h1>Supprimer un fournisseur</h1>
+<header class="page-heading"><div><h1>Supprimer un fournisseur</h1><p>Voulez-vous vraiment supprimer ce fournisseur ?</p></div></header>
 
-<h4 class="text-danger">
-    Voulez-vous vraiment supprimer ce fournisseur ?
-</h4>
-
+<div class="module-view">
+<section class="panel form-panel">
 <hr />
 
 <div asp-validation-summary="All"
@@ -47,4 +45,6 @@
         </a>
 
     </form>
+</div>
+</section>
 </div>

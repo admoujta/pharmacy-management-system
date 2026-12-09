@@ -28,16 +28,18 @@ namespace pharmacy_management_system.Controllers
         }
 
         // LISTE DES VENTES
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index([FromQuery] ListQuery options)
         {
-            var ventes = await _context.Ventes
-                .AsNoTracking()
-                .Include(v => v.Client)
-                .Include(v => v.Utilisateur)
-                .OrderByDescending(v => v.DateVente)
-                .ToListAsync();
+            IQueryable<Vente> query = _context.Ventes.AsNoTracking().Include(v => v.Client).Include(v => v.Utilisateur);
+            var q = options.Search;
+            var number = int.TryParse(q.TrimStart('#'), out var parsed) && parsed > 0 ? parsed : 0;
+            if (q.Length > 0)
+                query = query.Where(m => m.IdVente == number || (m.Client != null && (m.Client.Nom + " " + m.Client.Prenom).Contains(q)) || (m.Utilisateur.Nom + " " + m.Utilisateur.Prenom).Contains(q));
 
-            return View(ventes);
+            if (options.Filtre is "Valide" or "En attente")
+                query = query.Where(m => m.Statut == options.Filtre);
+
+            return await this.ListViewAsync(query.SortBy(m => m.DateVente, m => m.IdVente, !options.Reverse), options);
         }
 
         // DETAILS
@@ -54,16 +56,60 @@ namespace pharmacy_management_system.Controllers
                 .OrderByDescending(p => p.DatePaiement)
                 .ToListAsync();
 
-            decimal montantPaye =
-                paiements.Sum(p => p.Montant);
-
+            var balance = await _context.BalanceAsync(id, vente.MontantTotal);
             ViewBag.Paiements = paiements;
-            ViewBag.MontantPaye = montantPaye;
-
-            ViewBag.ResteAPayer =
-                vente.MontantTotal - montantPaye;
+            ViewBag.MontantPaye = balance.Encaisse;
+            ViewBag.ResteAPayer = balance.Reste;
+            ViewBag.Balance = balance;
+            ViewBag.Facture = await _context.Factures.Where(row => row.IdVente == id).Select(row => (int?)row.Id).SingleOrDefaultAsync();
+            ViewBag.Retours = await _context.RetoursVente.AsNoTracking().Where(row => row.IdVente == id)
+                .OrderByDescending(row => row.Id).ToListAsync();
 
             return View(vente);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Receipt(int id, [FromServices] BillingDocuments billing)
+        {
+            var sale = await ChargerAsync(id);
+            if (sale is null || sale.Statut != "Valide")
+                return NotFound();
+
+            ViewBag.Balance = await _context.BalanceAsync(id, sale.MontantTotal);
+            ViewBag.Pharmacy = await billing.SettingsAsync();
+            return View(sale);
+        }
+
+        [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> Products(string? q, int? categorie)
+        {
+            q = q?.Trim();
+            if (q is { Length: > 100 })
+                q = q[..100];
+
+            var today = DateTime.Today;
+            var query = _context.Lots.AsNoTracking()
+                .Where(lot => lot.QuantiteStock > 0 && lot.DatePeremption >= today && lot.Medicament.PrixVente > 0);
+            var medicines = _context.Medicaments.AsNoTracking().Where(medicine => query.Any(lot => lot.IdMedicament == medicine.IdMedicament));
+            if (categorie is > 0)
+                medicines = medicines.Where(medicine => medicine.IdCategorie == categorie);
+            if (!string.IsNullOrEmpty(q))
+                medicines = medicines.Where(medicine => medicine.Nom.Contains(q) || medicine.CodeBarres.Contains(q)
+                    || query.Any(lot => lot.IdMedicament == medicine.IdMedicament && lot.NumeroLot.Contains(q)));
+
+            var products = await medicines.OrderByDescending(medicine => medicine.CodeBarres == q)
+                .ThenBy(medicine => medicine.Nom).ThenBy(medicine => medicine.IdMedicament).Take(24)
+                .Select(medicine => new
+                {
+                    medicine.Nom, medicine.CodeBarres, medicine.PrixVente,
+                    Stock = query.Where(lot => lot.IdMedicament == medicine.IdMedicament).Sum(lot => (long)lot.QuantiteStock),
+                    Premier = query.Where(lot => lot.IdMedicament == medicine.IdMedicament)
+                        .OrderBy(lot => lot.DatePeremption).ThenBy(lot => lot.IdLot)
+                        .Select(lot => new { lot.IdLot, lot.NumeroLot, lot.DatePeremption }).First()
+                }).ToListAsync(HttpContext.RequestAborted);
+            return Json(products.Select(item => new SaleLot(item.Premier.IdLot, item.Nom, item.CodeBarres,
+                item.Premier.NumeroLot, item.Premier.DatePeremption, (int)Math.Min(item.Stock, int.MaxValue), item.PrixVente)));
         }
 
         // CREATION GET
@@ -74,9 +120,6 @@ namespace pharmacy_management_system.Controllers
             {
                 IdUtilisateur = _currentUser.GetUserId()
             };
-
-            model.Lignes.Add(
-                new LigneVenteViewModel());
 
             await ChargerListesAsync(model);
 
@@ -213,7 +256,7 @@ namespace pharmacy_management_system.Controllers
         {
             try
             {
-                await _service.ValiderAsync(id);
+                await _service.ValiderAsync(id, _currentUser.GetEmployee());
 
                 TempData["Success"] =
                     "Vente validée. Stock mis à jour.";
@@ -310,18 +353,26 @@ namespace pharmacy_management_system.Controllers
                 "NomComplet",
                 model.IdClient);
 
+            ViewBag.Categories = new SelectList(await _context.Categories.AsNoTracking()
+                .OrderBy(category => category.Libelle).ThenBy(category => category.IdCategorie)
+                .ToListAsync(HttpContext.RequestAborted), "IdCategorie", "Libelle");
+
             ViewBag.UtilisateurConnecte =
                 _currentUser.GetUserName();
 
-            ViewBag.Lots = await _context.Lots
-                .AsNoTracking()
-                .Include(l => l.Medicament)
-                .Where(l =>
-                    l.QuantiteStock > 0 &&
-                    l.DatePeremption >= DateTime.Today &&
-                    l.Medicament.PrixVente > 0)
-                .OrderBy(l => l.DatePeremption)
-                .ToListAsync();
+            var lotIds = model.Lignes.Select(line => line.IdLot).Distinct().ToArray();
+            var lots = lotIds.Length == 0
+                ? new Dictionary<int, SaleLot>()
+                : await SelectProducts(_context.Lots.AsNoTracking().Where(lot => lotIds.Contains(lot.IdLot)))
+                    .ToDictionaryAsync(lot => lot.Id, HttpContext.RequestAborted);
+            ViewBag.Cart = model.Lignes.Select(line => new SaleCartLine(
+                lots.GetValueOrDefault(line.IdLot) ?? new SaleLot(line.IdLot, "Lot indisponible", "", "", DateTime.Today, 0, 0),
+                line.Quantite)).ToList();
         }
+
+        private static IQueryable<SaleLot> SelectProducts(IQueryable<Lot> lots) => lots.Select(lot =>
+            new SaleLot(lot.IdLot, lot.Medicament.Nom, lot.Medicament.CodeBarres, lot.NumeroLot, lot.DatePeremption,
+                lot.DatePeremption < DateTime.Today || lot.Medicament.PrixVente <= 0 ? 0 : lot.QuantiteStock,
+                lot.Medicament.PrixVente));
     }
 }

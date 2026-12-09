@@ -4,7 +4,11 @@
     ViewData["Title"] = "Supprimer un approvisionnement";
 }
 
-<h1>Supprimer un approvisionnement</h1>
+<header class="page-heading"><div><h1>Supprimer un approvisionnement</h1></div></header>
+
+<div class="module-view">
+<section class="panel form-panel">
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
 
 <div class="alert alert-warning">
     Voulez-vous vraiment supprimer cet approvisionnement ?
@@ -56,3 +60,5 @@
     </a>
 
 </form>
+</section>
+</div>

@@ -111,107 +111,47 @@ namespace pharmacy_management_system.Services
         // VALIDATION DE LA VENTE
         // ==========================================
 
-        public async Task ValiderAsync(int id)
+        public async Task ValiderAsync(int id, EmployeOperation employe)
         {
-            await using var transaction =
-                await _context.Database.BeginTransactionAsync(
-                    IsolationLevel.Serializable);
-
+            await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
             try
             {
-                var vente = await _context.Ventes
-                    .Include(v => v.Lignes)
-                    .ThenInclude(l => l.Lot)
-                    .FirstOrDefaultAsync(v =>
-                        v.IdVente == id);
+                var vente = await _context.Ventes.Include(v => v.Lignes).ThenInclude(l => l.Lot)
+                    .SingleOrDefaultAsync(v => v.IdVente == id);
+                if (vente is null || vente.Statut != "En attente")
+                    throw new InvalidOperationException("La vente est introuvable ou déjà validée.");
 
-                if (vente == null)
-                    throw new InvalidOperationException(
-                        "Vente introuvable.");
+                if (!await _context.Utilisateurs.AnyAsync(u => u.IdUtilisateur == vente.IdUtilisateur && u.Statut == "Actif"))
+                    throw new InvalidOperationException("L’auteur de la vente est inactif.");
 
-                if (vente.Statut != "En attente")
-                    throw new InvalidOperationException(
-                        "Cette vente est déjà validée ou non modifiable.");
+                if (vente.Lignes.Count == 0 || vente.Lignes.Any(l => l.Quantite <= 0 || l.PrixUnitaire <= 0))
+                    throw new InvalidOperationException("La vente ne contient pas de lignes valides.");
 
-                if (!vente.Lignes.Any())
-                    throw new InvalidOperationException(
-                        "La vente ne contient aucune ligne.");
-
-                bool utilisateurActif =
-                    await _context.Utilisateurs.AnyAsync(u =>
-                        u.IdUtilisateur == vente.IdUtilisateur &&
-                        u.Statut == "Actif");
-
-                if (!utilisateurActif)
-                    throw new InvalidOperationException(
-                        "L'utilisateur est invalide ou inactif.");
-
-                // Vérification des lignes
-                foreach (var ligne in vente.Lignes)
-                {
-                    if (ligne.Quantite <= 0)
-                        throw new InvalidOperationException(
-                            "Quantité invalide.");
-
-                    if (ligne.PrixUnitaire <= 0)
-                        throw new InvalidOperationException(
-                            "Prix unitaire invalide.");
-
-                    if (ligne.Lot.DatePeremption.Date
-                        < DateTime.Today)
-                    {
-                        throw new InvalidOperationException(
-                            $"Le lot {ligne.Lot.NumeroLot} est périmé.");
-                    }
-                }
-
-                // Regroupement des quantités par lot
-                var groupes = vente.Lignes
-                    .GroupBy(l => l.IdLot);
-
-                foreach (var groupe in groupes)
-                {
-                    var lot = groupe.First().Lot;
-
-                    long quantiteTotale = groupe.Sum(
-                        l => (long)l.Quantite);
-
-                    if (lot.QuantiteStock < quantiteTotale)
-                    {
-                        throw new InvalidOperationException(
-                            $"Stock insuffisant pour le lot " +
-                            $"{lot.NumeroLot}. " +
-                            $"Disponible : {lot.QuantiteStock}, " +
-                            $"demandé : {quantiteTotale}.");
-                    }
-                }
-
+                var demandes = vente.Lignes.Select(l => (l.Lot.IdMedicament, l.PrixUnitaire, l.Quantite));
+                var lignes = await AllouerAsync(demandes);
+                var anciens = vente.Lignes.ToArray();
+                vente.Lignes = lignes;
+                _context.LignesVente.RemoveRange(anciens);
                 VerifierMontant(vente.CalculerTotal());
 
-                // Diminution automatique du stock
-                foreach (var groupe in groupes)
+                var ids = lignes.Select(line => line.IdLot).Distinct().ToArray();
+                var lots = await _context.Lots.Include(lot => lot.Medicament)
+                    .Where(lot => ids.Contains(lot.IdLot)).ToDictionaryAsync(lot => lot.IdLot);
+                foreach (var groupe in lignes.GroupBy(l => l.IdLot))
                 {
-                    var lot = groupe.First().Lot;
-
-                    long quantiteTotale = groupe.Sum(
-                        l => (long)l.Quantite);
-
-                    lot.QuantiteStock -= (int)quantiteTotale;
+                    var lot = lots[groupe.Key];
+                    var quantite = groupe.Sum(l => l.Quantite);
+                    lot.QuantiteStock -= quantite;
+                    _context.Stock(lot, OperationsLog.Vente, vente.IdVente, -quantite, employe);
                 }
 
-                // Validation métier
                 vente.Valider();
-
                 await _context.SaveChangesAsync();
-
                 await transaction.CommitAsync();
             }
             catch
             {
-                await transaction.RollbackAsync();
-
                 _context.ChangeTracker.Clear();
-
                 throw;
             }
         }
@@ -260,56 +200,50 @@ namespace pharmacy_management_system.Services
         // CONSTRUCTION DES LIGNES DE VENTE
         // ==========================================
 
-        private async Task<List<LigneVente>>
-            ConstruireLignesAsync(VenteViewModel model)
+        private async Task<List<LigneVente>> ConstruireLignesAsync(VenteViewModel model)
         {
-            var lignes = new List<LigneVente>();
+            var ids = model.Lignes.Select(line => line.IdLot).Distinct().ToArray();
+            var lots = await _context.Lots.AsNoTracking().Include(lot => lot.Medicament)
+                .Where(lot => ids.Contains(lot.IdLot)).ToDictionaryAsync(lot => lot.IdLot);
 
-            var groupes = model.Lignes
-                .GroupBy(l => l.IdLot);
-
-            foreach (var groupe in groupes)
+            var demandes = new List<(int IdMedicament, decimal PrixUnitaire, int Quantite)>();
+            foreach (var line in model.Lignes)
             {
-                var lot = await _context.Lots
-                    .Include(l => l.Medicament)
-                    .FirstOrDefaultAsync(l =>
-                        l.IdLot == groupe.Key);
-
-                if (lot == null)
-                    throw new InvalidOperationException(
-                        "Lot introuvable.");
-
-                if (lot.DatePeremption.Date < DateTime.Today)
-                    throw new InvalidOperationException(
-                        $"Le lot {lot.NumeroLot} est périmé.");
-
-                long quantiteTotale = groupe.Sum(
-                    l => (long)l.Quantite);
-
-                if (quantiteTotale > lot.QuantiteStock)
-                {
-                    throw new InvalidOperationException(
-                        $"Stock insuffisant pour " +
-                        $"{lot.Medicament.Nom}. " +
-                        $"Disponible : {lot.QuantiteStock}.");
-                }
-
+                if (!lots.TryGetValue(line.IdLot, out var lot))
+                    throw new InvalidOperationException("Lot introuvable.");
+                if (lot.EstPerime())
+                    throw new InvalidOperationException($"Le lot {lot.NumeroLot} est périmé.");
                 if (lot.Medicament.PrixVente <= 0)
-                    throw new InvalidOperationException(
-                        "Le prix de vente est invalide.");
+                    throw new InvalidOperationException("Le prix de vente est invalide.");
 
-                lignes.Add(new LigneVente
-                {
-                    IdLot = lot.IdLot,
-
-                    Quantite = (int)quantiteTotale,
-
-                    PrixUnitaire =
-                        lot.Medicament.PrixVente
-                });
+                demandes.Add((lot.IdMedicament, lot.Medicament.PrixVente, line.Quantite));
             }
+            return await AllouerAsync(demandes);
+        }
 
-            return lignes;
+        private async Task<List<LigneVente>> AllouerAsync(IEnumerable<(int IdMedicament, decimal PrixUnitaire, int Quantite)> demandes)
+        {
+            var groups = demandes.GroupBy(line => (line.IdMedicament, line.PrixUnitaire)).ToList();
+            var medicines = groups.Select(group => group.Key.IdMedicament).Distinct().ToArray();
+            var today = DateTime.Today;
+            var lots = await _context.Lots.AsNoTracking()
+                .Where(lot => medicines.Contains(lot.IdMedicament) && lot.DatePeremption >= today && lot.QuantiteStock > 0)
+                .ToListAsync();
+            var byMedicine = lots.ToLookup(lot => lot.IdMedicament);
+            var lines = new List<LigneVente>();
+            foreach (var group in groups)
+            {
+                foreach (var allocation in FefoAllocator.Allouer(byMedicine[group.Key.IdMedicament],
+                    group.Sum(line => (long)line.Quantite), today))
+                {
+                    allocation.Lot.QuantiteStock -= allocation.Quantite;
+                    lines.Add(new LigneVente
+                    {
+                        IdLot = allocation.Lot.IdLot, PrixUnitaire = group.Key.PrixUnitaire, Quantite = allocation.Quantite
+                    });
+                }
+            }
+            return lines;
         }
 
         // ==========================================

@@ -1,69 +1,35 @@
+@using pharmacy_management_system.ViewModels
 @model IEnumerable<pharmacy_management_system.Models.Client>
-
 @{
-    ViewData["Title"] = "Gestion des clients";
+    ViewData["Title"] = "Clients";
 }
-
-<h1>Gestion des clients</h1>
-
-<p>
-    <a asp-action="Create" class="btn btn-success">
-        Ajouter un client
-    </a>
-</p>
-
-<div class="table-responsive">
-
-    <table class="table table-striped table-hover">
-
-        <thead>
-            <tr>
-                <th>Identifiant</th>
-                <th>Nom</th>
-                <th>Prénom</th>
-                <th>Téléphone</th>
-                <th>Email</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-
-        <tbody>
-
-            @foreach (var item in Model)
-            {
-                <tr>
-
-                    <td>@item.IdClient</td>
-                    <td>@item.Nom</td>
-                    <td>@item.Prenom</td>
-                    <td>@item.Telephone</td>
-                    <td>@item.Email</td>
-
-                    <td>
-                        <a asp-action="Edit"
-                           asp-route-id="@item.IdClient"
-                           class="btn btn-sm btn-primary">
-                            Modifier
-                        </a>
-
-                        <a asp-action="Details"
-                           asp-route-id="@item.IdClient"
-                           class="btn btn-sm btn-info">
-                            Détails
-                        </a>
-
-                        <a asp-action="Delete"
-                           asp-route-id="@item.IdClient"
-                           class="btn btn-sm btn-danger">
-                            Supprimer
-                        </a>
-                    </td>
-
-                </tr>
-            }
-
-        </tbody>
-
-    </table>
-
-</div>
+<partial name="_ListHeader" model='new ListHeader("Clients", "Ajouter un client", "Ordre alphabétique", "Ordre alphabétique inverse", ("email", "Avec e-mail"), ("telephone", "Avec téléphone"))' />
+<section class="list-panel" aria-label="Clients">
+    @if (Model.Any())
+    {
+        <div class="table-responsive" tabindex="0" aria-label="Tableau défilant">
+            <table class="table nova-table">
+                <thead>
+                    <tr>
+                        <partial name="_SortHeading" model='("Client", false)' />
+                        <th scope="col">Téléphone</th>
+                        <th scope="col">E-mail</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><strong>@item.Nom @item.Prenom</strong></td>
+                            <td>@item.Telephone</td>
+                            <td>@item.Email</td>
+                            <td><partial name="_RowActions" model='new RowActions(item.IdClient)' /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_ListFooter" />
+</section>

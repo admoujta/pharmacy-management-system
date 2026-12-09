@@ -1,218 +1,41 @@
+@using pharmacy_management_system.ViewModels
 @model IEnumerable<pharmacy_management_system.Models.Utilisateur>
-
 @{
-    ViewData["Title"] = "Gestion des utilisateurs";
+    ViewData["Title"] = "Utilisateurs";
 }
-
-<div class="container mt-4">
-
-    <div class="d-flex justify-content-between
-                align-items-center mb-4">
-
-        <div>
-
-            <h2>Gestion des utilisateurs</h2>
-
-            <p class="text-muted mb-0">
-                Gestion des comptes et des employés.
-            </p>
-
-        </div>
-
-        <a asp-action="Create"
-           class="btn btn-success">
-
-            + Nouvel utilisateur
-
-        </a>
-
-    </div>
-
-    @if (TempData["Success"] != null)
+<partial name="_ListHeader" model='new ListHeader("Utilisateurs", "Ajouter un utilisateur", "Ordre alphabétique", "Ordre alphabétique inverse", ("actif", "Comptes actifs"), ("inactif", "Comptes inactifs"), ("mdp", "Mot de passe à initialiser"))' />
+<section class="list-panel" aria-label="Utilisateurs">
+    @if (Model.Any())
     {
-        <div class="alert alert-success">
-            @TempData["Success"]
-        </div>
-    }
-
-    @if (TempData["Error"] != null)
-    {
-        <div class="alert alert-danger">
-            @TempData["Error"]
-        </div>
-    }
-
-    <div class="card shadow-sm">
-
-        <div class="card-body">
-
-            <div class="table-responsive">
-
-                <table class="table table-hover align-middle">
-
-                    <thead class="table-light">
-
+        <div class="table-responsive" tabindex="0" aria-label="Tableau défilant">
+            <table class="table nova-table">
+                <thead>
+                    <tr>
+                        <partial name="_SortHeading" model='("Utilisateur", false)' />
+                        <th scope="col">E-mail</th>
+                        <th scope="col">Téléphone</th>
+                        <th scope="col">Rôle</th>
+                        <th scope="col">Compte</th>
+                        <th scope="col">Mot de passe</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
                         <tr>
-
-                            <th>ID</th>
-
-                            <th>Nom</th>
-
-                            <th>Prénom</th>
-
-                            <th>Email</th>
-
-                            <th>Téléphone</th>
-
-                            <th>Rôle</th>
-
-                            <th>Statut</th>
-
-                            <th>Mot de passe</th>
-
-                            <th>Actions</th>
-
+                            <td><strong>@item.Nom @item.Prenom</strong></td>
+                            <td>@item.Email</td>
+                            <td>@item.Telephone</td>
+                            <td><span class="badge bg-primary">@item.Role?.NomRole</span></td>
+                            <td><span class="badge @(item.Statut == "Actif" ? "bg-success" : "bg-danger")">@item.Statut</span></td>
+                            <td>@(string.IsNullOrWhiteSpace(item.PasswordHash) ? "À initialiser" : item.DoitChangerMotDePasse ? "À changer" : "Initialisé")</td>
+                            <td><partial name="_RowActions" model='new RowActions(item.IdUtilisateur, Password: true)' /></td>
                         </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                        @foreach (var item in Model)
-                        {
-                            <tr>
-
-                                <td>
-                                    @item.IdUtilisateur
-                                </td>
-
-                                <td>
-                                    @item.Nom
-                                </td>
-
-                                <td>
-                                    @item.Prenom
-                                </td>
-
-                                <td>
-                                    @item.Email
-                                </td>
-
-                                <td>
-                                    @item.Telephone
-                                </td>
-
-                                <td>
-
-                                    <span class="badge bg-primary">
-
-                                        @item.Role?.NomRole
-
-                                    </span>
-
-                                </td>
-
-                                <td>
-
-                                    @if (item.Statut == "Actif")
-                                    {
-                                        <span class="badge bg-success">
-                                            Actif
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-danger">
-                                            Inactif
-                                        </span>
-                                    }
-
-                                </td>
-
-                                <td>
-
-                                    @if (!string.IsNullOrWhiteSpace(
-                                        item.PasswordHash))
-                                    {
-                                        <span class="badge bg-success">
-                                            Initialisé
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-warning text-dark">
-                                            Non initialisé
-                                        </span>
-                                    }
-
-                                </td>
-
-                                <td>
-
-                                    <div class="d-flex flex-wrap gap-1">
-
-                                        <a asp-action="Details"
-                                           asp-route-id="@item.IdUtilisateur"
-                                           class="btn btn-info btn-sm">
-
-                                            Détails
-
-                                        </a>
-
-                                        <a asp-action="Edit"
-                                           asp-route-id="@item.IdUtilisateur"
-                                           class="btn btn-primary btn-sm">
-
-                                            Modifier
-
-                                        </a>
-
-                                        <a asp-controller="PasswordManagement"
-                                           asp-action="SetPassword"
-                                           asp-route-id="@item.IdUtilisateur"
-                                           class="btn btn-warning btn-sm">
-
-                                            Mot de passe
-
-                                        </a>
-
-                                        <a asp-action="Delete"
-                                           asp-route-id="@item.IdUtilisateur"
-                                           class="btn btn-danger btn-sm">
-
-                                            Supprimer
-
-                                        </a>
-
-                                    </div>
-
-                                </td>
-
-                            </tr>
-                        }
-
-                        @if (!Model.Any())
-                        {
-                            <tr>
-
-                                <td colspan="9"
-                                    class="text-center text-muted py-4">
-
-                                    Aucun utilisateur enregistré.
-
-                                </td>
-
-                            </tr>
-                        }
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
+                    }
+                </tbody>
+            </table>
         </div>
-
-    </div>
-
-</div>
+    }
+    <partial name="_ListFooter" />
+</section>

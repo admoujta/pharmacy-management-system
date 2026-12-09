@@ -6,19 +6,13 @@
     decimal montantPaye = (decimal)ViewBag.MontantPaye;
 
     decimal reste = (decimal)ViewBag.ResteAPayer;
+    decimal totalNet = ViewBag.MontantNet;
 }
 
-<h1>Détails du paiement</h1>
+<header class="page-heading"><div><h1>Détails du paiement</h1></div></header>
 
-@if (TempData["Success"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["Success"]
-    </div>
-}
-
-<hr />
-
+<div class="module-view">
+<section class="panel">
 <div class="card shadow-sm mb-4">
 
     <div class="card-header bg-success text-white">
@@ -89,7 +83,7 @@
                 <h6>Total vente</h6>
 
                 <h3>
-                    @Model.Vente.MontantTotal.ToString("N2") DH
+                    @totalNet.ToString("N2") MAD
                 </h3>
 
             </div>
@@ -182,3 +176,5 @@ else
     Retour à la liste
 
 </a>
+</section>
+</div>

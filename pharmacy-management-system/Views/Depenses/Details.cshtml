@@ -1,0 +1,15 @@
+@model pharmacy_management_system.Models.Depense
+@{ ViewData["Title"] = Model.Libelle; }
+<header class="page-heading"><div><h1>@Model.Libelle</h1><p>@Model.Categorie · @Model.Date.ToString("d")</p></div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Retour à la liste</a></header>
+<section class="panel form-panel">
+    <dl class="record-fields"><dt>Montant</dt><dd>@Model.Montant.ToString("N2") MAD</dd><dt>Employé</dt><dd>@Model.Employe</dd>
+    @if (Model.Annulation is { } cancel) { <dt>Annulée le</dt><dd>@cancel.ToString("g")</dd><dt>Motif</dt><dd>@Model.MotifAnnulation</dd> }</dl>
+    @if (Model.Annulation is null)
+    {
+        <form asp-action="Annuler" asp-route-id="@Model.Id" method="post" data-confirm="Annuler cette dépense ?">
+            <div class="mb-3"><label class="form-label" for="motif">Motif d’annulation</label><textarea class="form-control" name="motif" id="motif" required maxlength="200"></textarea></div>
+            <button class="btn btn-outline-danger" type="submit">Annuler la dépense</button>
+        </form>
+    }
+</section>

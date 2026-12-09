@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Tableau de bord";
     var period = Model.Period;
+    var name = User.Identity?.Name;
     var presets = new (string Value, string Label)[] { ("1", "Aujourd’hui"), ("7", "7 jours"), ("14", "14 jours"), ("30", "30 jours") };
     var metrics = new (string Title, string Value, string Detail, string Icon, string Tone)[]
     {
@@ -20,33 +21,37 @@
     var charts = new[]
     {
         new { Title = "Évolution du chiffre d’affaires", Desc = "Ventes validées, en MAD", Type = "line", Labels = Model.VentesParJour.Select(day => day.Libelle).ToArray(), Values = Model.VentesParJour.Select(day => day.Montant).ToArray() },
+        new { Title = "Modes de paiement", Desc = "Montants encaissés, en MAD", Type = "doughnut", Labels = Model.ModesPaiement.Select(item => item.Libelle).ToArray(), Values = Model.ModesPaiement.Select(item => item.Valeur).ToArray() },
         new { Title = "Évolution des ventes", Desc = "Nombre de ventes validées", Type = "bar", Labels = Model.VentesParJour.Select(day => day.Libelle).ToArray(), Values = Model.VentesParJour.Select(day => (decimal)day.Ventes).ToArray() },
         new { Title = "Chiffre d’affaires par catégorie", Desc = "Montants des lignes de vente, en MAD", Type = "horizontal", Labels = Model.RevenusParCategorie.Select(item => item.Libelle).ToArray(), Values = Model.RevenusParCategorie.Select(item => item.Valeur).ToArray() },
         new { Title = "Médicaments les plus vendus", Desc = "Quantités vendues", Type = "horizontal", Labels = Model.MeilleuresVentes.Select(item => item.Libelle).ToArray(), Values = Model.MeilleuresVentes.Select(item => item.Valeur).ToArray() },
-        new { Title = "Modes de paiement", Desc = "Montants encaissés, en MAD", Type = "doughnut", Labels = Model.ModesPaiement.Select(item => item.Libelle).ToArray(), Values = Model.ModesPaiement.Select(item => item.Valeur).ToArray() },
         new { Title = "État des stocks", Desc = "Situation actuelle des références", Type = "doughnut", Labels = new[] { "Disponible", "Stock faible", "Rupture" }, Values = new[] { (decimal)(Model.NombreMedicaments - Model.StockFaible - Model.Ruptures), (decimal)Model.StockFaible, (decimal)Model.Ruptures } }
     };
 }
 <header class="page-heading">
-    <div><h1>Tableau de bord</h1><p>Suivez les ventes, les encaissements et le stock de l’officine.</p></div>
-    <a class="btn btn-primary" asp-controller="Ventes" asp-action="Create"><i class="bi bi-plus-lg"></i> Nouvelle vente</a>
+    <div><h1>Tableau de bord</h1><p>@(string.IsNullOrWhiteSpace(name) ? "Bonjour." : $"Bonjour, {name}.") Voici l’activité de votre officine.</p></div>
+    <a class="btn btn-primary" asp-controller="Ventes" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nouvelle vente</a>
 </header>
-<section class="dashboard-hero" aria-label="Chiffre d’affaires aujourd’hui">
+<section class="dashboard-overview" aria-label="Chiffres clés">
+<article class="dashboard-hero" aria-label="Chiffre d’affaires aujourd’hui">
     <div class="hero-content">
         <div class="hero-label"><i class="bi bi-graph-up-arrow"></i> Chiffre d’affaires aujourd’hui</div>
         <div class="hero-amount">@Model.VentesJour.ToString("N2") <small>MAD</small></div>
-        <span>Ventes validées · @DateTime.Today.ToString("dddd d MMMM yyyy")</span>
+        <span>@Model.NombreVentesJour.ToString("N0") @(Model.NombreVentesJour == 1 ? "vente validée" : "ventes validées") · @DateTime.Today.ToString("dddd d MMMM yyyy")</span>
     </div>
-    <div class="hero-motif" aria-hidden="true"></div>
-</section>
-<section class="metric-grid" aria-label="Indicateurs">
-    @foreach (var item in metrics)
+    <svg class="hero-motif" viewBox="0 0 226 176" fill="none" aria-hidden="true">
+        <path d="M91 14h52v49h49v52h-49v49H91v-49H42V63h49zM111 34h52v49h49v52h-49v49h-52v-49H62V83h49zM71-6h52v49h49v52h-49v49H71V95H22V43h49z" stroke="currentColor"/>
+    </svg>
+</article>
+<div class="metric-grid headline-metrics">
+    @foreach (var item in metrics.Take(4))
     {
         <article class="metric-card">
             <span class="metric-icon @item.Tone"><i class="bi bi-@item.Icon" aria-hidden="true"></i></span>
             <div><h2>@item.Title</h2><strong>@item.Value</strong><small>@item.Detail</small></div>
         </article>
     }
+</div>
 </section>
 <div class="analytics-heading">
     <div><h2>Analyse de l’activité</h2><p>Du @period.Start.ToString("dd/MM/yyyy") au @period.End.ToString("dd/MM/yyyy")</p></div>
@@ -97,6 +102,18 @@
         </article>
     }
 </section>
+<section class="stock-overview" aria-labelledby="stock-overview-title">
+    <header class="analytics-heading"><div><h2 id="stock-overview-title">Stock et clientèle</h2><p>Situation actuelle de l’officine</p></div></header>
+    <div class="metric-grid">
+        @foreach (var item in metrics.Skip(4))
+        {
+            <article class="metric-card">
+                <span class="metric-icon @item.Tone"><i class="bi bi-@item.Icon" aria-hidden="true"></i></span>
+                <div><h3>@item.Title</h3><strong>@item.Value</strong><small>@item.Detail</small></div>
+            </article>
+        }
+    </div>
+</section>
 <section class="dashboard-grid dashboard-activity" aria-label="Activité récente et alertes">
     <partial name="_RecentTransactions" model='("Ventes récentes", "Ventes", Model.VentesRecentes)' />
     @if (Model.GestionStock)
@@ -107,7 +124,7 @@
                 <a asp-action="Notifications">Toutes les alertes <i class="bi bi-arrow-right"></i></a>
             </header>
             <div class="expiry-bands">
-                @foreach (var band in new[] { (30, "0–30 jours", Model.Expirations30), (60, "31–60 jours", Model.Expirations60), (90, "61–90 jours", Model.Expirations90) })
+                @foreach (var band in new[] { (30, "Dans les 30 jours", Model.Expirations30), (60, "Dans les 60 jours", Model.Expirations30 + Model.Expirations60), (90, "Dans les 90 jours", Model.Expirations30 + Model.Expirations60 + Model.Expirations90) })
                 {
                     <a asp-controller="Lots" asp-action="Index" asp-route-filtre="@band.Item1"><strong>@band.Item3</strong><span>@band.Item2</span></a>
                 }

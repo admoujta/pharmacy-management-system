@@ -1,67 +1,33 @@
+@using pharmacy_management_system.ViewModels
 @model IEnumerable<pharmacy_management_system.Models.Role>
-
 @{
-    ViewData["Title"] = "Gestion des rôles";
+    ViewData["Title"] = "Rôles";
 }
-
-<h1>Gestion des rôles</h1>
-
-<p>
-    <a asp-action="Create" class="btn btn-success">
-        Ajouter un rôle
-    </a>
-</p>
-
-<div class="table-responsive">
-
-    <table class="table table-striped table-hover">
-
-        <thead>
-            <tr>
-                <th>Identifiant</th>
-                <th>Nom du rôle</th>
-                <th>Description</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-
-        <tbody>
-
-            @foreach (var item in Model)
-            {
-                <tr>
-
-                    <td>@item.IdRole</td>
-
-                    <td>@item.NomRole</td>
-
-                    <td>@item.Description</td>
-
-                    <td>
-                        <a asp-action="Edit"
-                           asp-route-id="@item.IdRole"
-                           class="btn btn-sm btn-primary">
-                            Modifier
-                        </a>
-
-                        <a asp-action="Details"
-                           asp-route-id="@item.IdRole"
-                           class="btn btn-sm btn-info">
-                            Détails
-                        </a>
-
-                        <a asp-action="Delete"
-                           asp-route-id="@item.IdRole"
-                           class="btn btn-sm btn-danger">
-                            Supprimer
-                        </a>
-                    </td>
-
-                </tr>
-            }
-
-        </tbody>
-
-    </table>
-
-</div>
+<partial name="_ListHeader" model='new ListHeader("Rôles", "Ajouter un rôle", "Ordre alphabétique", "Ordre alphabétique inverse", ("attribue", "Rôles attribués"), ("libre", "Rôles non attribués"))' />
+<section class="list-panel" aria-label="Rôles">
+    @if (Model.Any())
+    {
+        <div class="table-responsive" tabindex="0" aria-label="Tableau défilant">
+            <table class="table nova-table">
+                <thead>
+                    <tr>
+                        <partial name="_SortHeading" model='("Rôle", false)' />
+                        <th scope="col">Description</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><strong>@item.NomRole</strong></td>
+                            <td>@(string.IsNullOrWhiteSpace(item.Description) ? "—" : item.Description)</td>
+                            <td><partial name="_RowActions" model='new RowActions(item.IdRole)' /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_ListFooter" />
+</section>

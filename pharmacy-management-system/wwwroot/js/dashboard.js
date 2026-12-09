@@ -1,5 +1,6 @@
 (() => {
-    const colors = ['#059669', '#60a5fa', '#f59e0b', '#a78bfa', '#2dd4bf', '#ef7474', '#64748b', '#84cc16'];
+    const colors = ['#047857', '#2563eb', '#b45309', '#7c3aed', '#0e7490', '#be123c', '#64748b', '#4d7c0f'];
+    const darkColors = ['#34d399', '#60a5fa', '#fbbf24', '#a78bfa', '#22d3ee', '#fb7185', '#94a3b8', '#a3e635'];
     const charts = [];
     const formatter = new Intl.NumberFormat('fr-MA', { maximumFractionDigits: 2 });
 
@@ -9,6 +10,10 @@
         const muted = style.getPropertyValue('--muted').trim();
         const border = style.getPropertyValue('--border').trim();
         const surface = style.getPropertyValue('--surface').trim();
+        const trend = style.getPropertyValue('--chart-line').trim();
+        const fill = style.getPropertyValue('--chart-fill').trim();
+        const dark = document.documentElement.dataset.bsTheme === 'dark';
+        Chart.defaults.font.family = style.getPropertyValue('--font').trim();
 
         document.querySelectorAll('canvas[data-chart]').forEach(canvas => {
             const { Desc, Type, Labels, Values } = JSON.parse(canvas.dataset.chart);
@@ -24,13 +29,14 @@
                     datasets: [{
                         label: Desc,
                         data: Values,
-                        backgroundColor: circle ? colors : line ? 'rgba(5,150,105,.12)' : '#10b981',
-                        borderColor: circle ? surface : '#059669',
+                        backgroundColor: circle ? (dark ? darkColors : colors) : line ? fill : trend,
+                        borderColor: circle ? surface : trend,
                         borderWidth: circle ? 3 : line ? 2 : 0,
                         borderRadius: circle ? 0 : 5,
                         fill: line,
                         tension: .3,
-                        pointRadius: Labels.length < 32 ? 3 : 0
+                        cubicInterpolationMode: 'monotone',
+                        pointRadius: Labels.length < 20 ? 3 : 0
                     }]
                 },
                 options: {
@@ -40,7 +46,7 @@
                     cutout: '69%',
                     scales: circle ? undefined : { x: horizontal ? valuesAxis : labelsAxis, y: horizontal ? labelsAxis : valuesAxis },
                     plugins: {
-                        legend: { display: circle, position: 'bottom', labels: { color: muted, usePointStyle: true } },
+                        legend: { display: circle, position: 'bottom', labels: { color: muted, usePointStyle: true, boxWidth: 9 } },
                         tooltip: { callbacks: { label: context => formatter.format(context.raw) } }
                     }
                 }

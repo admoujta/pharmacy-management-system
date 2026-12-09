@@ -4,10 +4,11 @@
     ViewData["Title"] = "Détails du lot";
 }
 
-<h1>Détails du lot</h1>
+<header class="page-heading"><div><h1>Détails du lot</h1></div></header>
+<p><a class="btn btn-outline-primary" asp-controller="Mouvements" asp-action="Index" asp-route-lot="@Model.IdLot">Historique des mouvements</a></p>
 
-<hr />
-
+<div class="module-view">
+<section class="panel">
 <div>
     <dl class="row">
 
@@ -67,4 +68,6 @@
        class="btn btn-secondary">
         Retour à la liste
     </a>
+</div>
+</section>
 </div>

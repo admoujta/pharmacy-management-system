@@ -6,15 +6,21 @@
     var stock = shell && (User.IsInRole(RoleNames.Administrateur) || User.IsInRole(RoleNames.Pharmacien));
     var name = User.Identity?.Name ?? "";
     var initials = string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => char.ToUpperInvariant(part[0])));
-    var count = stock && !Equals(ViewContext.RouteData.Values["action"], "Error") ? await Inventory.CountAlertsAsync() : 0;
+    var count = shell && !Equals(ViewContext.RouteData.Values["action"], "Error")
+        && int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var employeeId)
+        ? await Inventory.CountAlertsAsync(employeeId, includeStock: stock, includePayments: true) : 0;
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var title = ViewData["Title"] as string ?? "Pharmacie Nova";
+    var signIn = controller == "Account" && action == "Login";
     var modules = new Dictionary<string, string>
     {
         ["Medicaments"] = "Médicaments", ["Categories"] = "Catégories", ["Lots"] = "Lots et stocks",
         ["Fournisseurs"] = "Fournisseurs", ["Approvisionnements"] = "Approvisionnements", ["Ventes"] = "Ventes",
-        ["Paiements"] = "Paiements", ["Clients"] = "Clients", ["Utilisateurs"] = "Utilisateurs", ["Roles"] = "Rôles"
+        ["Paiements"] = "Paiements", ["Clients"] = "Clients", ["Utilisateurs"] = "Utilisateurs", ["Roles"] = "Rôles",
+        ["Factures"] = "Factures", ["Inventaires"] = "Inventaires physiques", ["Mouvements"] = "Mouvements de stock",
+        ["Finance"] = "Rapports financiers", ["Depenses"] = "Dépenses", ["Retours"] = "Retours et quarantaine",
+        ["Journal"] = "Journal d’activité", ["Parametres"] = "Paramètres", ["Sauvegardes"] = "Sauvegardes"
     };
 }
 <!doctype html>
@@ -24,11 +30,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@title · Pharmacie Nova</title>
     <script src="~/js/preferences.js" asp-append-version="true"></script>
+    <link rel="icon" href="~/images/branding/favicon.svg" type="image/svg+xml" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.ico" sizes="32x32" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/workspaces.css" asp-append-version="true" />
 </head>
-<body class="@(shell ? "nova-app" : "standalone")">
+<body class="@(shell ? "nova-app" : signIn ? "standalone sign-in" : "standalone")">
     <a class="skip-link" href="#main-content">Aller au contenu</a>
     @if (shell)
     {
@@ -39,16 +48,33 @@
         @if (shell)
         {
             <header class="topbar">
-                <button class="icon-button" id="sidebarToggle" type="button" aria-label="Afficher ou réduire le menu" aria-controls="sidebar">
+                <button class="icon-button" id="sidebarToggle" type="button" aria-label="Afficher ou réduire le menu" aria-controls="sidebar" aria-expanded="false">
                     <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
                 </button>
+                <nav class="breadcrumbs" aria-label="Fil d’Ariane">
+                    @if (controller == "Home" && action == "Index")
+                    {
+                        <span aria-current="page">Vue d’ensemble</span>
+                    }
+                    else
+                    {
+                        <a asp-controller="Home" asp-action="Index" aria-label="Tableau de bord"><i class="bi bi-house-door" aria-hidden="true"></i></a>
+                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                        @if (controller is not null && modules.TryGetValue(controller, out var module) && action != "Index" && title != module)
+                        {
+                            <a asp-controller="@controller" asp-action="Index">@module</a>
+                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                        }
+                        <span aria-current="page">@title</span>
+                    }
+                </nav>
                 <form class="top-search" asp-controller="Home" asp-action="Search" method="get" role="search">
                     <button class="icon-button" type="submit" aria-label="Lancer la recherche"><i class="bi bi-search" aria-hidden="true"></i></button>
-                    <input type="search" name="q" maxlength="100" value="@(action == "Search" ? Context.Request.Query["q"].ToString() : null)" placeholder="Rechercher dans Pharmacie Nova" aria-label="Recherche globale" required />
-                    <kbd title="Raccourci de recherche">/</kbd>
+                    <input type="search" name="q" maxlength="100" value="@(action == "Search" ? Context.Request.Query["q"].ToString() : null)" placeholder="Recherche globale…" aria-label="Recherche globale" aria-keyshortcuts="Control+k Meta+k" required />
+                    <kbd aria-hidden="true">Ctrl K</kbd>
                 </form>
                 <div class="topbar-actions">
-                    <button class="icon-button theme-toggle" type="button" aria-label="Activer le mode sombre" aria-pressed="false"><i class="bi bi-moon" aria-hidden="true"></i></button>
+                    <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Activer le mode sombre" aria-pressed="false"><i class="bi bi-moon" aria-hidden="true"></i></button>
                     <a class="icon-button notification-link" asp-controller="Home" asp-action="Notifications" aria-label="Notifications (@count)">
                         <i class="bi bi-bell" aria-hidden="true"></i>
                         @if (count > 0) { <span>@(count > 99 ? "99+" : count.ToString())</span> }
@@ -62,6 +88,9 @@
                         <div class="dropdown-menu dropdown-menu-end">
                             <a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="bi bi-person"></i> Mon profil</a>
                             <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-key"></i> Changer le mot de passe</a>
+                            <button class="dropdown-item mobile-theme-toggle" type="button" data-theme-toggle aria-pressed="false">
+                                <i class="bi bi-moon" aria-hidden="true"></i> <span>Activer le mode sombre</span>
+                            </button>
                             <div class="dropdown-divider"></div>
                             <form asp-controller="Account" asp-action="Logout" method="post">
                                 <button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right"></i> Déconnexion</button>
@@ -72,24 +101,24 @@
             </header>
         }
         <main id="main-content" class="@(shell ? "page-content" : "standalone-content")" tabindex="-1">
-            @if (controller is not null && modules.TryGetValue(controller, out var module))
+            @if (!shell && !signIn)
             {
-                <nav class="breadcrumbs" aria-label="Fil d’Ariane">
-                    <a asp-controller="Home" asp-action="Index">Tableau de bord</a>
-                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                    @if (action == "Index") { <span aria-current="page">@module</span> }
-                    else
-                    {
-                        <a asp-controller="@controller" asp-action="Index">@module</a>
-                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                        <span aria-current="page">@title</span>
-                    }
-                </nav>
+                <div class="standalone-brand"><partial name="_Brand" /></div>
             }
             <partial name="_FlashMessages" />
             @RenderBody()
         </main>
     </div>
+    <dialog id="nova-confirm" class="nova-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+        <form method="dialog">
+            <h2 id="confirm-title">Confirmer l’action</h2>
+            <p id="confirm-message"></p>
+            <div class="action-group">
+                <button class="btn btn-outline-secondary" value="cancel" autofocus>Annuler</button>
+                <button class="btn btn-primary" value="confirm">Confirmer</button>
+            </div>
+        </form>
+    </dialog>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

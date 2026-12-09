@@ -1,0 +1,62 @@
+@using pharmacy_management_system.Security
+@model pharmacy_management_system.Models.SessionInventaire
+@{
+    ViewData["Title"] = Model.Libelle;
+    var open = Model.Statut == "Ouvert";
+    int current = ViewBag.PageActuelle;
+    int pages = ViewBag.Pages;
+}
+<header class="page-heading">
+    <div><h1>@Model.Libelle</h1><p>@Model.Auteur · @Model.Ouverture.ToString("g") · @ViewBag.ACompter à compter · @ViewBag.Ecarts écart(s)</p>
+        @if (open) { <p>Comptez le stock de chaque lot hors unités placées en quarantaine.</p> }
+    </div>
+    <span class="badge bg-primary">@Model.Statut</span>
+</header>
+<section class="list-panel">
+    <div class="table-responsive"><table class="table nova-table">
+        <thead><tr><th>Médicament / lot</th><th>Attendu</th><th>Compté</th><th>Écart</th><th>Employé</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model.Comptages)
+        {
+            <tr>
+                <td><strong>@item.Produit</strong><small class="d-block">@item.Lot</small></td><td>@item.Attendu</td>
+                <td>
+                    @if (open)
+                    {
+                        <form asp-action="Compter" asp-route-id="@Model.Id" method="post" class="action-group flex-nowrap">
+                            <input type="hidden" name="lot" value="@item.IdLot" /><input type="hidden" name="page" value="@current" />
+                            <input class="form-control count-quantity" type="number" name="quantite" min="0" step="1" value="@item.Compte" required aria-label="Quantité comptée pour @item.Produit, lot @item.Lot" />
+                            <button type="submit" class="btn btn-outline-primary btn-sm">Enregistrer</button>
+                        </form>
+                    }
+                    else { @(item.Compte?.ToString() ?? "—") }
+                </td>
+                <td><span class="badge @(item.Compte is int quantity && quantity != item.Attendu ? "bg-warning" : "bg-secondary")">@(item.Compte is int count ? (count - item.Attendu).ToString("+0;-0;0") : "—")</span></td>
+                <td>@(item.Compteur ?? "—")</td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+    @if (pages > 1)
+    {
+        <nav class="list-pagination" aria-label="Pages du comptage"><span>Page @current sur @pages</span>
+            @if (current > 1) { <a class="btn btn-outline-secondary" asp-route-id="@Model.Id" asp-route-page="@(current - 1)">Précédent</a> }
+            @if (current < pages) { <a class="btn btn-outline-secondary" asp-route-id="@Model.Id" asp-route-page="@(current + 1)">Suivant</a> }
+        </nav>
+    }
+</section>
+@if (open && User.IsInRole(RoleNames.Administrateur))
+{
+    <div class="action-group mt-3">
+        <form asp-action="Clore" asp-route-id="@Model.Id" asp-route-appliquer="true" method="post" data-confirm="Valider le comptage et appliquer les écarts au stock ?">
+            <button class="btn btn-primary" type="submit" disabled="@((int)ViewBag.ACompter > 0)">Valider et ajuster le stock</button>
+        </form>
+        <form asp-action="Clore" asp-route-id="@Model.Id" asp-route-appliquer="false" method="post" data-confirm="Annuler la session de comptage ?">
+            <button class="btn btn-outline-secondary" type="submit">Annuler la session</button>
+        </form>
+    </div>
+}
+else if (Model.Cloture is { } date)
+{
+    <p class="mt-3">Clôture par @Model.Validateur · @date.ToString("g")</p>
+}

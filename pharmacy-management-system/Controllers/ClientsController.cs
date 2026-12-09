@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using pharmacy_management_system.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using System.ComponentModel.DataAnnotations;
@@ -19,14 +20,39 @@ namespace pharmacy_management_system.Controllers
         }
 
         // GET: Clients
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index([FromQuery] ListQuery options)
         {
-            return View(await _context.Clients
-                .OrderBy(c => c.Nom)
-                .ToListAsync());
+            var query = _context.Clients.AsNoTracking();
+            var q = options.Search;
+            if (q.Length > 0)
+                query = query.Where(m => (m.Nom + " " + m.Prenom).Contains(q) || (m.Prenom + " " + m.Nom).Contains(q) || m.Email.Contains(q) || m.Telephone.Contains(q));
+
+            if (options.Filtre == "email")
+                query = query.Where(m => m.Email != null && m.Email != "");
+            else if (options.Filtre == "telephone")
+                query = query.Where(m => m.Telephone != null && m.Telephone != "");
+
+            return await this.ListViewAsync(query.SortBy(m => m.Nom, m => m.IdClient, options.Reverse), options);
         }
 
         // GET: Clients/Details/5
+        [HttpGet]
+        public async Task<IActionResult> Achats(int id, int page = 1)
+        {
+            var client = await _context.Clients.AsNoTracking().SingleOrDefaultAsync(row => row.IdClient == id);
+            if (client is null)
+                return NotFound();
+            var query = _context.Ventes.AsNoTracking().Where(row => row.IdClient == id && row.Statut == "Valide");
+            var count = await query.CountAsync();
+            var pages = Math.Max(1, (count - 1) / 20 + 1);
+            page = Math.Clamp(page, 1, pages);
+            ViewBag.PageActuelle = page;
+            ViewBag.Pages = pages;
+            ViewBag.Achats = await query.OrderByDescending(row => row.DateVente).ThenByDescending(row => row.IdVente)
+                .Skip((page - 1) * 20).Take(20).ToListAsync();
+            return View(client);
+        }
+
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -60,6 +86,7 @@ namespace pharmacy_management_system.Controllers
                 _context.Clients.Add(client);
                 await _context.SaveChangesAsync();
 
+                TempData["Success"] = "Client ajouté.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -108,6 +135,7 @@ namespace pharmacy_management_system.Controllers
                     throw;
                 }
 
+                TempData["Success"] = "Client modifié.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -153,6 +181,7 @@ namespace pharmacy_management_system.Controllers
             _context.Clients.Remove(client);
             await _context.SaveChangesAsync();
 
+            TempData["Success"] = "Client supprimé.";
             return RedirectToAction(nameof(Index));
         }
 

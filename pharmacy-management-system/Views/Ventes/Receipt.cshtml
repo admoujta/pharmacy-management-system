@@ -1,0 +1,47 @@
+@model pharmacy_management_system.Models.Vente
+@{
+    ViewData["Title"] = $"Reçu #{Model.IdVente}";
+    pharmacy_management_system.Services.SaleBalance balance = ViewBag.Balance;
+    ParametresPharmacie pharmacy = ViewBag.Pharmacy;
+}
+<header class="page-heading print-hide">
+    <div><h1>Reçu de vente</h1></div>
+    <div class="action-group">
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.IdVente">Retour à la vente</a>
+        <button class="btn btn-primary" type="button" data-print><i class="bi bi-printer" aria-hidden="true"></i> Imprimer</button>
+        <a class="btn btn-outline-primary" asp-controller="Factures" asp-action="Ticket" asp-route-id="@Model.IdVente"><i class="bi bi-download"></i> Ticket PDF 80 mm</a>
+    </div>
+</header>
+<article class="panel receipt">
+    <div class="receipt-brand">
+        <img src="~/images/branding/nova-monochrome.svg" asp-append-version="true" width="64" height="64" alt="" />
+        <div><strong>@pharmacy.Nom</strong>
+            @if (!string.IsNullOrWhiteSpace(pharmacy.Adresse)) { <small class="d-block">@pharmacy.Adresse</small> }
+        </div>
+    </div>
+    <h2>Vente n° @Model.IdVente</h2>
+    <dl class="record-fields">
+        <dt>Date</dt><dd>@Model.DateVente.ToString("dd/MM/yyyy")</dd>
+        <dt>Employé</dt><dd>@Model.Utilisateur.Prenom @Model.Utilisateur.Nom</dd>
+        <dt>Client</dt><dd>@(Model.Client is { } client ? $"{client.Prenom} {client.Nom}" : "Client de passage")</dd>
+    </dl>
+    <div class="table-responsive">
+        <table class="table nova-table">
+            <thead><tr><th scope="col">Article</th><th scope="col" class="num">Qté</th><th scope="col" class="num">Prix (MAD)</th><th scope="col" class="num">Total (MAD)</th></tr></thead>
+            <tbody>
+                @foreach (var line in Model.Lignes)
+                {
+                    <tr><td>@line.Lot.Medicament.Nom<small class="d-block">Lot @line.Lot.NumeroLot</small></td>
+                        <td class="num">@line.Quantite</td><td class="num">@line.PrixUnitaire.ToString("N2")</td>
+                        <td class="num">@((line.Quantite * line.PrixUnitaire).ToString("N2"))</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <dl class="record-fields receipt-totals">
+        <dt>Total</dt><dd>@Model.MontantTotal.ToString("N2") MAD</dd>
+        @if (balance.Avoirs > 0) { <dt>Avoirs</dt><dd>@balance.Avoirs.ToString("N2") MAD</dd> }
+        <dt>Encaissement net</dt><dd>@balance.Encaisse.ToString("N2") MAD</dd>
+        <dt>Solde</dt><dd>@balance.Reste.ToString("N2") MAD</dd>
+    </dl>
+</article>

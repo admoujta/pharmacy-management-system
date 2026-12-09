@@ -27,18 +27,18 @@ namespace pharmacy_management_system.Controllers
             _currentUser = currentUser;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index([FromQuery] ListQuery options)
         {
-            var approvisionnements =
-                await _context.Approvisionnements
-                    .Include(a => a.Fournisseur)
-                    .Include(a => a.Utilisateur)
-                    .Include(a => a.Lignes)
-                    .OrderByDescending(a =>
-                        a.DateApprovisionnement)
-                    .ToListAsync();
+            IQueryable<Approvisionnement> query = _context.Approvisionnements.AsNoTracking().Include(a => a.Fournisseur).Include(a => a.Utilisateur).Include(a => a.Lignes);
+            var q = options.Search;
+            var number = int.TryParse(q.TrimStart('#'), out var parsed) && parsed > 0 ? parsed : 0;
+            if (q.Length > 0)
+                query = query.Where(m => m.IdApprovisionnement == number || m.Fournisseur.Nom.Contains(q) || (m.Utilisateur.Nom + " " + m.Utilisateur.Prenom).Contains(q));
 
-            return View(approvisionnements);
+            if (options.Filtre is "Valide" or "En attente")
+                query = query.Where(m => m.Statut == options.Filtre);
+
+            return await this.ListViewAsync(query.SortBy(m => m.DateApprovisionnement, m => m.IdApprovisionnement, !options.Reverse), options);
         }
 
         public async Task<IActionResult> Details(int id)
@@ -203,7 +203,7 @@ namespace pharmacy_management_system.Controllers
         {
             try
             {
-                await _service.ValiderAsync(id);
+                await _service.ValiderAsync(id, _currentUser.GetEmployee());
 
                 TempData["Success"] =
                     "Approvisionnement validé. Stock mis à jour.";

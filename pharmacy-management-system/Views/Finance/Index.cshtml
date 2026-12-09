@@ -1,0 +1,50 @@
+@using pharmacy_management_system.Services
+@model FinanceReport
+@{ ViewData["Title"] = "Rapports financiers"; }
+<header class="page-heading"><div><h1>Rapports financiers</h1><p>Ventes, encaissements, retours et dépenses. Montants en MAD.</p></div></header>
+<div class="print-brand"><img src="~/images/branding/nova-monochrome.svg" alt="" width="32" height="32" /> Pharmacie Nova · Du @Model.Debut.ToString("d") au @Model.Fin.ToString("d")</div>
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<form asp-action="Index" method="get" class="list-toolbar print-hide">
+    <label>Du <input class="form-control" type="date" name="debut" value="@Model.Debut.ToString("yyyy-MM-dd")" required /></label>
+    <label>Au <input class="form-control" type="date" name="fin" value="@Model.Fin.ToString("yyyy-MM-dd")" required /></label>
+    <button class="btn btn-primary align-self-end" type="submit">Appliquer</button>
+</form>
+<div class="action-group mb-3 print-hide">
+    @foreach (var item in new[] { ("xlsx", "Excel"), ("csv", "CSV"), ("pdf", "PDF") })
+    {
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-format="@item.Item1"
+            asp-route-debut="@Model.Debut.ToString("yyyy-MM-dd")" asp-route-fin="@Model.Fin.ToString("yyyy-MM-dd")"><i class="bi bi-download"></i> @item.Item2</a>
+    }
+    <button class="btn btn-outline-secondary" type="button" data-print><i class="bi bi-printer" aria-hidden="true"></i> Imprimer</button>
+</div>
+<section class="metric-grid mb-3" aria-label="Indicateurs financiers">
+    @foreach (var item in new[] { ("Ventes nettes", Model.Total.VentesNettes, "bag-check"), ("Flux de trésorerie net", Model.Total.FluxNet, "wallet2"), ("Créances actuelles", Model.Creances, "hourglass"), ("Dépenses", Model.Total.Depenses, "receipt") })
+    {
+        <article class="metric-card"><span class="metric-icon mint"><i class="bi bi-@item.Item3" aria-hidden="true"></i></span>
+            <div><h2>@item.Item1</h2><strong>@item.Item2.ToString("N2") MAD</strong></div></article>
+    }
+</section>
+<div class="dashboard-grid">
+    <section class="panel"><h2>Encaissements par mode</h2>
+        @if (Model.PaiementsParMode.Count == 0) { <p class="text-muted mt-2 mb-0">Aucun encaissement.</p> }
+        <dl class="record-fields mt-3">@foreach (var item in Model.PaiementsParMode) { <dt>@item.Libelle</dt><dd>@item.Montant.ToString("N2") MAD</dd> }</dl>
+    </section>
+    <section class="panel"><h2>Dépenses par catégorie</h2>
+        @if (Model.DepensesParCategorie.Count == 0) { <p class="text-muted mt-2 mb-0">Aucune dépense.</p> }
+        <dl class="record-fields mt-3">@foreach (var item in Model.DepensesParCategorie) { <dt>@item.Libelle</dt><dd>@item.Montant.ToString("N2") MAD</dd> }</dl>
+    </section>
+</div>
+<section class="list-panel" aria-label="Flux quotidiens">
+    <div class="table-responsive"><table class="table nova-table">
+        <thead><tr><th scope="col">@FinanceExports.Headings[0]</th>@foreach (var label in FinanceExports.Headings.Skip(1)) { <th scope="col" class="num">@label</th> }</tr></thead>
+        <tbody>
+        @foreach (var day in Model.Jours)
+        {
+            <tr><td>@day.Date.ToString("dd/MM/yyyy")</td><td class="num">@day.Ventes</td>
+                @foreach (var value in day.Values.Skip(1)) { <td class="num">@value.ToString("N2")</td> }</tr>
+        }
+        </tbody>
+        <tfoot><tr><th scope="row">Total</th><td class="num">@Model.Total.Ventes</td>
+            @foreach (var value in Model.Total.Values.Skip(1)) { <td class="num"><strong>@value.ToString("N2")</strong></td> }</tr></tfoot>
+    </table></div>
+</section>

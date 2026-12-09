@@ -4,14 +4,10 @@
     ViewData["Title"] = "Nouvel approvisionnement";
 }
 
-<h1>Nouvel approvisionnement</h1>
+<header class="page-heading"><div><h1>Nouvel approvisionnement</h1><p>Enregistrer un achat auprès d'un fournisseur.</p></div></header>
 
-<p class="text-muted">
-    Enregistrer un achat auprès d'un fournisseur.
-</p>
-
-<hr />
-
+<div class="module-view">
+<section class="panel">
 <form asp-action="Create" method="post">
 
     <partial name="_Formulaire" model="Model" />
@@ -25,6 +21,8 @@
     </a>
 
 </form>
+</section>
+</div>
 
 @section Scripts {
     @{

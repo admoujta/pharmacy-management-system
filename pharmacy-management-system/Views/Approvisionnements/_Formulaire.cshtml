@@ -28,21 +28,15 @@
     </div>
 
     <div class="col-md-4 mb-3">
-        <label asp-for="IdUtilisateur"
-               class="form-label">Utilisateur</label>
-
-        <select asp-for="IdUtilisateur"
-                asp-items="ViewBag.IdUtilisateur"
-                class="form-select">
-            <option value="">Choisir un utilisateur</option>
-        </select>
+        <label for="procurement-operator" class="form-label">Employé connecté</label>
+        <input id="procurement-operator" class="form-control" value="@ViewBag.UtilisateurConnecte" readonly />
     </div>
 
 </div>
 
 <hr />
 
-<h4>Lignes d'approvisionnement</h4>
+<h2 class="mb-3">Lignes d’approvisionnement</h2>
 
 <div class="table-responsive">
 
@@ -50,11 +44,11 @@
 
         <thead>
             <tr>
-                <th>Lot / Médicament</th>
-                <th>Quantité</th>
-                <th>Prix d'achat (DH)</th>
-                <th>Sous-total</th>
-                <th>Action</th>
+                <th scope="col">Lot / Médicament</th>
+                <th scope="col">Quantité</th>
+                <th scope="col">Prix d’achat (MAD)</th>
+                <th scope="col" class="num">Sous-total</th>
+                <th scope="col">Action</th>
             </tr>
         </thead>
 
@@ -67,7 +61,7 @@
                     <td>
                         <select asp-for="Lignes[i].IdLot"
                                 asp-items="ViewBag.Lots"
-                                class="form-select lot">
+                                class="form-select lot" aria-label="Lot / médicament">
                             <option value="">Choisir un lot</option>
                         </select>
                     </td>
@@ -76,7 +70,7 @@
                         <input asp-for="Lignes[i].Quantite"
                                type="number"
                                min="1"
-                               class="form-control quantite" />
+                               class="form-control quantite" aria-label="Quantité" />
                     </td>
 
                     <td>
@@ -84,10 +78,10 @@
                                type="number"
                                min="0.01"
                                step="0.01"
-                               class="form-control prix" />
+                               class="form-control prix" aria-label="Prix d’achat en MAD" />
                     </td>
 
-                    <td class="sous-total">0.00 DH</td>
+                    <td class="sous-total num">0.00 DH</td>
 
                     <td>
                         <button type="button"
@@ -126,7 +120,7 @@
 
     <tr>
         <td>
-            <select class="form-select lot" required>
+            <select class="form-select lot" aria-label="Lot / médicament" required>
                 <option value="">Choisir un lot</option>
 
                 @foreach (var lot in
@@ -142,7 +136,7 @@
 
         <td>
             <input type="number"
-                   class="form-control quantite"
+                   class="form-control quantite" aria-label="Quantité"
                    min="1"
                    value="1"
                    required />
@@ -150,14 +144,14 @@
 
         <td>
             <input type="number"
-                   class="form-control prix"
+                   class="form-control prix" aria-label="Prix d’achat en MAD"
                    min="0.01"
                    step="0.01"
                    value="0"
                    required />
         </td>
 
-        <td class="sous-total">0.00 DH</td>
+        <td class="sous-total num">0.00 DH</td>
 
         <td>
             <button type="button"

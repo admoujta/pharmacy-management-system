@@ -1,0 +1,11 @@
+@model IEnumerable<SelectListItem>
+@{ ViewData["Title"] = "Ouvrir un inventaire"; }
+<header class="page-heading"><div><h1>Ouvrir un inventaire</h1><p>Les quantités attendues sont figées à l’ouverture.</p></div></header>
+<form asp-action="Create" method="post" class="form-grid panel form-panel">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label for="libelle" class="form-label">Nom de la session</label><input name="libelle" id="libelle" class="form-control" maxlength="120" required /></div>
+    <div class="mb-3"><label for="medicament" class="form-label">Périmètre</label>
+        <select name="medicament" id="medicament" asp-items="Model" class="form-select"><option value="">Tous les lots</option></select>
+    </div>
+    <div class="action-group"><button class="btn btn-primary" type="submit">Ouvrir</button><a class="btn btn-outline-secondary" asp-action="Index">Annuler</a></div>
+</form>

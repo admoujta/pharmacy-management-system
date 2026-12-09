@@ -11,7 +11,8 @@ using pharmacy_management_system.ViewModels;
 namespace pharmacy_management_system.Controllers;
 
 [Authorize(Roles = RoleNames.GestionCommerciale)]
-public sealed class HomeController(ApplicationDbContext db, DashboardService dashboard, InventoryService inventory) : Controller
+public sealed class HomeController(ApplicationDbContext db, DashboardService dashboard, InventoryService inventory,
+    CurrentUserService user) : Controller
 {
     private bool CanManageStock => User.IsInRole(RoleNames.Administrateur) || User.IsInRole(RoleNames.Pharmacien);
 
@@ -24,18 +25,27 @@ public sealed class HomeController(ApplicationDbContext db, DashboardService das
     }
 
     [HttpGet]
-    public async Task<IActionResult> Notifications(int jours = 30, int page = 1)
+    public async Task<IActionResult> Notifications(int jours = 30, int page = 1, string? etat = null)
     {
         jours = jours is 30 or 60 or 90 ? jours : 30;
         ViewBag.Jours = jours;
-        if (!CanManageStock)
-            return View(Array.Empty<InventoryAlert>());
-
+        ViewBag.Etat = etat;
         page = Math.Clamp(page, 1, int.MaxValue / 24 - 1);
-        var alerts = await inventory.AlertsAsync(DateTime.Today, jours, page * 24 + 1);
+        var alerts = await inventory.AlertsAsync(DateTime.Today, jours, 25, (page - 1) * 24, user.GetUserId(), etat,
+            includeStock: CanManageStock, includePayments: true);
         ViewBag.Page = page;
-        ViewBag.HasNext = alerts.Count > page * 24;
-        return View(alerts.Skip((page - 1) * 24).Take(24).ToList());
+        ViewBag.HasNext = alerts.Count > 24;
+        return View(alerts.Take(24).ToList());
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> NotificationEtat(string? cle, bool lu, int jours = 30, string? etat = null, int page = 1)
+    {
+        if (!ModelState.IsValid || cle?.Length > 120 || (!lu && cle is null))
+            return BadRequest();
+        jours = jours is 30 or 60 or 90 ? jours : 30;
+        await inventory.LireAsync(user.GetUserId(), jours, cle, lu, includeStock: CanManageStock, includePayments: true);
+        return RedirectToAction(nameof(Notifications), new { jours, etat, page = cle is null ? 1 : page });
     }
 
     [HttpGet]
@@ -75,6 +85,25 @@ public sealed class HomeController(ApplicationDbContext db, DashboardService das
             results.AddRange(await db.Fournisseurs.AsNoTracking().Where(supplier => supplier.Nom.Contains(q))
                 .OrderBy(supplier => supplier.Nom).ThenBy(supplier => supplier.IdFournisseur).Take(10)
                 .Select(supplier => new GlobalSearchResult("Fournisseurs", supplier.IdFournisseur, supplier.Nom, supplier.Email)).ToListAsync());
+            results.AddRange(await db.Categories.AsNoTracking().Where(category => category.Libelle.Contains(q))
+                .OrderBy(category => category.Libelle).ThenBy(category => category.IdCategorie).Take(10)
+                .Select(category => new GlobalSearchResult("Categories", category.IdCategorie, category.Libelle, null)).ToListAsync());
+            if (number > 0)
+            {
+                results.AddRange(await db.Approvisionnements.AsNoTracking().Where(order => order.IdApprovisionnement == number)
+                    .Select(order => new GlobalSearchResult("Approvisionnements", order.IdApprovisionnement,
+                        "Approvisionnement #" + order.IdApprovisionnement, order.Fournisseur.Nom)).ToListAsync());
+            }
+        }
+        if (User.IsInRole(RoleNames.Administrateur))
+        {
+            results.AddRange(await db.Utilisateurs.AsNoTracking()
+                .Where(user => (user.Prenom + " " + user.Nom).Contains(q) || user.Email.Contains(q))
+                .OrderBy(user => user.Nom).ThenBy(user => user.IdUtilisateur).Take(10)
+                .Select(user => new GlobalSearchResult("Utilisateurs", user.IdUtilisateur, user.Prenom + " " + user.Nom, user.Email)).ToListAsync());
+            results.AddRange(await db.Roles.AsNoTracking().Where(role => role.NomRole.Contains(q))
+                .OrderBy(role => role.NomRole).ThenBy(role => role.IdRole).Take(10)
+                .Select(role => new GlobalSearchResult("Roles", role.IdRole, role.NomRole, null)).ToListAsync());
         }
         if (User.IsInRole(RoleNames.Caissier))
         {

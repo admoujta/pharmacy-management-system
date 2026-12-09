@@ -1,32 +1,22 @@
 @model pharmacy_management_system.ViewModels.VenteViewModel
 
 @{
-    ViewData["Title"] = "Nouvelle vente";
+    ViewData["Title"] = "Point de vente";
 }
 
-<h1>Nouvelle vente</h1>
+<header class="page-heading">
+    <div><h1>Point de vente</h1><p>Nouvelle vente</p></div>
+    <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-clock-history" aria-hidden="true"></i> Historique des ventes</a>
+</header>
 
-<p class="text-muted">
-    Sélectionnez les médicaments et les quantités à vendre.
-</p>
-
-<hr />
-
-<form asp-action="Create" method="post">
+<form asp-action="Create" method="post" data-pos-form>
 
     <partial name="_Formulaire" model="Model" />
-
-    <button type="submit" class="btn btn-success">
-        Enregistrer la vente
-    </button>
-
-    <a asp-action="Index" class="btn btn-secondary">
-        Annuler
-    </a>
 
 </form>
 
 @section Scripts {
+    <script src="~/js/pos.js" asp-append-version="true"></script>
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }

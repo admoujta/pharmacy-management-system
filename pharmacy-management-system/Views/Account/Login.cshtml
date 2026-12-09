@@ -1,218 +1,57 @@
-﻿@model pharmacy_management_system.ViewModels.LoginViewModel
-
+@model pharmacy_management_system.ViewModels.LoginViewModel
 @{
-    Layout = null;
+    ViewData["Title"] = "Connexion";
 }
-
-<!DOCTYPE html>
-<html lang="fr">
-
-<head>
-
-    <meta charset="utf-8" />
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0" />
-
-    <title>Connexion | Pharmacy Management</title>
-
-    <link rel="stylesheet"
-          href="/lib/bootstrap/dist/css/bootstrap.min.css" />
-
-    <style>
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f0f5f4;
-        }
-
-        .login-container {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-        }
-
-        .login-card {
-            width: 100%;
-            max-width: 440px;
-            background: white;
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 15px 50px rgba(0,0,0,.08);
-        }
-
-        .logo {
-            background: #087f6d;
-            color: white;
-            width: 64px;
-            height: 64px;
-            border-radius: 18px;
-            font-size: 42px;
-            font-weight: bold;
-            margin: 0 auto 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .brand {
-            color: #075e50;
-            font-size: 25px;
-            font-weight: bold;
-            text-align: center;
-        }
-
-        .subtitle {
-            color: #64748b;
-            text-align: center;
-            font-size: 14px;
-            margin-bottom: 30px;
-        }
-
-        .form-control {
-            min-height: 48px;
-            border-radius: 8px;
-        }
-
-        .form-control:focus {
-            border-color: #087f6d;
-            box-shadow: 0 0 0 3px rgba(8,127,109,.1);
-        }
-
-        .btn-login {
-            background: #087f6d;
-            border: none;
-            color: white;
-            padding: 13px;
-            font-weight: bold;
-            border-radius: 8px;
-            width: 100%;
-        }
-
-        .btn-login:hover {
-            background: #075e50;
-            color: white;
-        }
-
-        .footer {
-            text-align: center;
-            color: #94a3b8;
-            font-size: 12px;
-            margin-top: 25px;
-        }
-
-    </style>
-
-</head>
-
-<body>
-
-    <div class="login-container">
-
-        <div class="login-card">
-
-            <div class="logo">+</div>
-
-            <h1 class="brand">Pharmacy Management</h1>
-
-            <p class="subtitle">
-                Connectez-vous à votre espace professionnel
-            </p>
-
-            @if (TempData["Success"] != null)
-            {
-                <div class="alert alert-success">
-                    @TempData["Success"]
-                </div>
-            }
-
-            <form asp-controller="Account"
-                  asp-action="Login"
-                  method="post">
-
-                <input type="hidden"
-                       name="returnUrl"
-                       value="@ViewBag.ReturnUrl" />
-
-                <div asp-validation-summary="ModelOnly"
-                     class="text-danger mb-3">
-                </div>
-
+<div class="login-layout">
+    <aside class="login-identity brand-on-dark" aria-label="Pharmacie Nova">
+        <partial name="_Brand" />
+        <svg class="login-art" viewBox="0 0 520 370" fill="none" aria-hidden="true">
+            <defs>
+                <pattern id="login-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0v24" stroke="#81d7be" stroke-opacity=".16" /></pattern>
+            </defs>
+            <rect x="20" y="17" width="480" height="336" rx="14" fill="url(#login-grid)" />
+            <path d="M197 51h96v81h81v96h-81v81h-96v-81h-81v-96h81z" stroke="#70c9ad" stroke-opacity=".55" />
+            <path d="M221 75h96v81h81v96h-81v81h-96v-81h-81v-96h81z" stroke="#70c9ad" stroke-opacity=".35" />
+            <path d="M173 27h96v81h81v96h-81v81h-96v-81H92v-96h81z" stroke="#70c9ad" stroke-opacity=".3" />
+            <rect x="184" y="113" width="120" height="120" rx="28" fill="#0b5c47" stroke="#67c7a7" />
+            <path d="M209 203v-59h13l29 37v-37h14v59h-13l-29-37v37z" fill="#effdf6" />
+            <path d="M278 131h7v9h9v7h-9v9h-7v-9h-9v-7h9z" fill="#65e6b8" />
+            <circle cx="116" cy="228" r="4" fill="#65e6b8" /><circle cx="374" cy="132" r="4" fill="#65e6b8" />
+        </svg>
+        <div class="login-message">La gestion pharmaceutique,<br /><span>réinventée.</span></div>
+    </aside>
+    <section class="login-main" aria-labelledby="login-title">
+        <button class="icon-button login-theme" type="button" data-theme-toggle aria-label="Activer le mode sombre" aria-pressed="false"><i class="bi bi-moon" aria-hidden="true"></i></button>
+        <div class="login-panel">
+            <header class="login-header">
+                <h1 id="login-title">Connexion</h1>
+                <p>Accédez à votre espace de gestion officinale.</p>
+            </header>
+            <form asp-controller="Account" asp-action="Login" method="post">
+                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
                 <div class="mb-3">
-
-                    <label asp-for="Email"
-                           class="form-label">
-                    </label>
-
-                    <input asp-for="Email"
-                           class="form-control"
-                           placeholder="Votre adresse email"
-                           autocomplete="username" />
-
-                    <span asp-validation-for="Email"
-                          class="text-danger"></span>
-
+                    <label asp-for="Email" class="form-label">Adresse e-mail</label>
+                    <input asp-for="Email" class="form-control" autocomplete="username" required />
+                    <span asp-validation-for="Email" class="text-danger"></span>
                 </div>
-
                 <div class="mb-3">
-
-                    <label asp-for="Password"
-                           class="form-label">
-                    </label>
-
-                    <input asp-for="Password"
-                           type="password"
-                           class="form-control"
-                           placeholder="Votre mot de passe"
-                           autocomplete="current-password" />
-
-                    <span asp-validation-for="Password"
-                          class="text-danger"></span>
-
+                    <label asp-for="Password" class="form-label">Mot de passe</label>
+                    <div class="password-field">
+                        <input asp-for="Password" class="form-control" autocomplete="current-password" required />
+                        <button class="icon-button" type="button" data-password-toggle aria-controls="Password" aria-pressed="false" aria-label="Afficher le mot de passe" hidden><i class="bi bi-eye" aria-hidden="true"></i></button>
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger"></span>
                 </div>
-
                 <div class="form-check mb-4">
-
-                    <input asp-for="RememberMe"
-                           class="form-check-input" />
-
-                    <label asp-for="RememberMe"
-                           class="form-check-label">
-                    </label>
-
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label">Rester connecté</label>
                 </div>
-
-                <button type="submit"
-                        class="btn btn-login">
-
-                    Se connecter
-
-                </button>
-
+                <button class="btn btn-primary w-100 login-submit" type="submit">Se connecter <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
             </form>
-
-            <div class="footer">
-                &copy; @DateTime.Now.Year
-                Pharmacy Management System
-                <br />
-                Espace professionnel sécurisé
-            </div>
-
         </div>
-
-    </div>
-
-    <script src="/lib/jquery/dist/jquery.min.js"></script>
-
+    </section>
+</div>
+@section Scripts {
     <partial name="_ValidationScriptsPartial" />
-
-</body>
-
-</html>
+}

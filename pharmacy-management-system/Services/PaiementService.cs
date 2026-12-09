@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using System.Data;
 using pharmacy_management_system.Data;
 using pharmacy_management_system.Models;
@@ -10,12 +10,7 @@ namespace pharmacy_management_system.Services
     {
         private readonly ApplicationDbContext _context;
 
-        private static readonly string[] ModesAutorises =
-        {
-            "Especes",
-            "Carte",
-            "Virement"
-        };
+        internal static IReadOnlyList<string> ModesAutorises { get; } = Array.AsReadOnly(new[] { "Especes", "Carte", "Virement" });
 
         public PaiementService(ApplicationDbContext context)
         {
@@ -72,15 +67,8 @@ namespace pharmacy_management_system.Services
                         "Mode de paiement invalide.");
                 }
 
-                // Calcul des paiements existants
-                decimal montantPaye =
-                    await _context.Paiements
-                        .Where(p => p.IdVente == model.IdVente)
-                        .SumAsync(p => (decimal?)p.Montant)
-                        ?? 0m;
-
-                decimal resteAPayer =
-                    vente.MontantTotal - montantPaye;
+                var balance = await _context.BalanceAsync(model.IdVente, vente.MontantTotal);
+                decimal resteAPayer = balance.Reste;
 
                 // Vérification du solde
                 if (resteAPayer <= 0)
@@ -127,10 +115,8 @@ namespace pharmacy_management_system.Services
         public async Task<decimal> CalculerMontantPayeAsync(
             int idVente)
         {
-            return await _context.Paiements
-                .Where(p => p.IdVente == idVente)
-                .SumAsync(p => (decimal?)p.Montant)
-                ?? 0m;
+            var balance = await _context.BalanceAsync(idVente, 0m);
+            return balance.Encaisse;
         }
 
         // CALCULER LE RESTE A PAYER
@@ -148,10 +134,7 @@ namespace pharmacy_management_system.Services
                     "Vente introuvable.");
             }
 
-            decimal montantPaye =
-                await CalculerMontantPayeAsync(idVente);
-
-            return vente.MontantTotal - montantPaye;
+            return (await _context.BalanceAsync(idVente, vente.MontantTotal)).Reste;
         }
 
         // DETERMINER LE STATUT DU PAIEMENT
@@ -169,19 +152,12 @@ namespace pharmacy_management_system.Services
                     "Vente introuvable.");
             }
 
-            decimal montantPaye =
-                await CalculerMontantPayeAsync(idVente);
-
-            if (montantPaye > vente.MontantTotal)
+            var balance = await _context.BalanceAsync(idVente, vente.MontantTotal);
+            if (balance.Reste < 0)
                 return "Anomalie";
-
-            if (montantPaye == 0)
-                return "Non payee";
-
-            if (montantPaye == vente.MontantTotal)
+            if (balance.Reste == 0)
                 return "Payee";
-
-            return "Partiellement payee";
+            return balance.Encaisse == 0 ? "Non payee" : "Partiellement payee";
         }
     }
 }

@@ -36,6 +36,8 @@ namespace pharmacy_management_system.Services
                 .User.Identity?.Name ?? string.Empty;
         }
 
+        public EmployeOperation GetEmployee() => new(GetUserId(), GetUserName());
+
         public string GetUserRole()
         {
             return _httpContextAccessor.HttpContext?

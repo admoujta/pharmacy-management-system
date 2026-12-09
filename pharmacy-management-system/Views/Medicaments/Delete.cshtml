@@ -1,66 +1,21 @@
 @model pharmacy_management_system.Models.Medicament
-
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Supprimer un médicament";
 }
-
-<h1>Delete</h1>
-
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>pharmacy_management_system.Models.Medicament</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Nom)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Nom)
-        </dd>
+<header class="page-heading"><div><h1>Supprimer un médicament</h1><p>Confirmez la suppression de « @Model.Nom ».</p></div></header>
+<section class="panel form-panel">
+    <dl class="record-fields">
+        <dt>Médicament</dt><dd>@(Model.Nom)</dd>
+        <dt>Code-barres</dt><dd>@(Model.CodeBarres)</dd>
+        <dt>Catégorie</dt><dd>@(Model.Categorie.Libelle)</dd>
+        <dt>Prix de vente</dt><dd>@($"{Model.PrixVente:N2} MAD")</dd>
+        <dt>Seuil d’alerte</dt><dd>@(Model.SeuilAlerte)</dd>
     </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CodeBarres)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CodeBarres)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PrixVente)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PrixVente)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.SeuilAlerte)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.SeuilAlerte)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IdCategorie)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IdCategorie)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Categorie)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Categorie)
-        </dd>
-    </dl>
-    <form asp-action="Delete">
-        <input type="hidden" asp-for="IdMedicament" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
+    <form asp-action="Delete" asp-route-id="@Model.IdMedicament" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <div class="action-group">
+            <button class="btn btn-danger" type="submit">Supprimer</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Annuler</a>
+        </div>
     </form>
-</div>
+</section>

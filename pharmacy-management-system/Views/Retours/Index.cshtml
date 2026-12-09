@@ -1,0 +1,19 @@
+@using pharmacy_management_system.ViewModels
+@model IEnumerable<pharmacy_management_system.Models.RetourVente>
+@{ ViewData["Title"] = "Retours et quarantaine"; }
+<partial name="_ListHeader" model='new ListHeader("Retours et quarantaine", "Enregistrer un retour", "Plus récents", "Plus anciens", ("rembourse", "Avec remboursement"))' />
+<section class="list-panel">
+    <div class="table-responsive"><table class="table nova-table">
+        <thead><tr><partial name="_SortHeading" model='("Date", true)' /><th>Médicament</th><th class="num">Quantité</th><th class="num">Avoir</th><th class="num">Remboursement</th><th>Action</th></tr></thead>
+        <tbody>
+        @foreach (var row in Model)
+        {
+            <tr><td>@row.Date.ToString("g")</td><td><strong>@row.Produit</strong><small class="d-block">Lot @row.Lot</small></td>
+                <td class="num"><span class="badge bg-warning">@row.Quantite en quarantaine</span></td>
+                <td class="num">@row.Avoir.ToString("N2") MAD</td><td class="num">@row.Remboursement.ToString("N2") MAD</td>
+                <td><a asp-action="Details" asp-route-id="@row.Id">Détails</a></td></tr>
+        }
+        </tbody>
+    </table></div>
+    <partial name="_ListFooter" />
+</section>

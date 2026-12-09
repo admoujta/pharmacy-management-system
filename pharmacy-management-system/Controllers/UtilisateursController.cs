@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using pharmacy_management_system.ViewModels;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
@@ -21,14 +22,21 @@ namespace pharmacy_management_system.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index([FromQuery] ListQuery options)
         {
-            var utilisateurs = await _context.Utilisateurs
-                .Include(u => u.Role)
-                .OrderBy(u => u.Nom)
-                .ToListAsync();
+            IQueryable<Utilisateur> query = _context.Utilisateurs.AsNoTracking().Include(u => u.Role);
+            var q = options.Search;
+            if (q.Length > 0)
+                query = query.Where(m => (m.Nom + " " + m.Prenom).Contains(q) || (m.Prenom + " " + m.Nom).Contains(q) || m.Email.Contains(q) || m.Role.NomRole.Contains(q));
 
-            return View(utilisateurs);
+            if (options.Filtre == "actif")
+                query = query.Where(m => m.Statut == "Actif");
+            else if (options.Filtre == "inactif")
+                query = query.Where(m => m.Statut != "Actif");
+            else if (options.Filtre == "mdp")
+                query = query.Where(m => m.PasswordHash == null || m.PasswordHash == "");
+
+            return await this.ListViewAsync(query.SortBy(m => m.Nom, m => m.IdUtilisateur, options.Reverse), options);
         }
 
         public async Task<IActionResult> Details(int? id)
@@ -73,6 +81,7 @@ namespace pharmacy_management_system.Controllers
 
                 await _context.SaveChangesAsync();
 
+                TempData["Success"] = "Utilisateur ajouté.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -136,6 +145,9 @@ namespace pharmacy_management_system.Controllers
 
             if (ModelState.IsValid)
             {
+                if (utilisateurExistant.Statut != utilisateur.Statut || utilisateurExistant.IdRole != utilisateur.IdRole)
+                    utilisateurExistant.InvaliderSessions();
+
                 utilisateurExistant.Nom =
                     utilisateur.Nom;
 
@@ -158,6 +170,7 @@ namespace pharmacy_management_system.Controllers
 
                 await _context.SaveChangesAsync();
 
+                TempData["Success"] = "Utilisateur modifié.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -233,6 +246,7 @@ namespace pharmacy_management_system.Controllers
 
             await _context.SaveChangesAsync();
 
+            TempData["Success"] = "Utilisateur supprimé.";
             return RedirectToAction(nameof(Index));
         }
 

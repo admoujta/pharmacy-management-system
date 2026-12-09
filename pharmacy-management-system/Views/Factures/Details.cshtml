@@ -1,0 +1,9 @@
+@model pharmacy_management_system.Models.Facture
+@{ ViewData["Title"] = $"Facture n° {Model.Id:D7}"; }
+<header class="page-heading"><div><h1>Facture n° @Model.Id.ToString("D7")</h1><p>Émise le @Model.Emission.ToString("d")</p></div>
+    <a class="btn btn-primary" asp-action="Pdf" asp-route-id="@Model.Id"><i class="bi bi-download"></i> Télécharger le PDF A4</a></header>
+<section class="panel form-panel">
+    <dl class="record-fields"><dt>Client</dt><dd>@Model.Client</dd><dt>Montant</dt><dd>@Model.Montant.ToString("N2") MAD</dd>
+    <dt>Vente</dt><dd><a asp-controller="Ventes" asp-action="Details" asp-route-id="@Model.IdVente">Vente #@Model.IdVente</a></dd></dl>
+    <a class="btn btn-outline-secondary" asp-action="Index">Historique des factures</a>
+</section>

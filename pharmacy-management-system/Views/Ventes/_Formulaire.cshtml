@@ -1,336 +1,72 @@
-﻿@model pharmacy_management_system.ViewModels.VenteViewModel
-@using pharmacy_management_system.Models
-@using System.Globalization
-
+@using System.Text.Json
+@using pharmacy_management_system.ViewModels
+@model VenteViewModel
 @{
-    var lots = (IEnumerable<Lot>)ViewBag.Lots;
+    var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+    var cart = (IReadOnlyList<SaleCartLine>)ViewBag.Cart;
+    var editing = Model.IdVente != 0;
+    var query = Context.Request.Query["q"].ToString();
 }
-
-<div asp-validation-summary="All" class="text-danger"></div>
-
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
 <input type="hidden" asp-for="IdVente" />
-
-<div class="row">
-
-    <div class="col-md-4 mb-3">
-
-    <label class="form-label">
-        Utilisateur connecté
-    </label>
-
-    <input type="text"
-           class="form-control bg-light"
-           value="@ViewBag.UtilisateurConnecte"
-           readonly />
-
-    <small class="text-muted">
-        Identifié automatiquement par le système.
-    </small>
-
-</div>
-
-    <div class="col-md-4 mb-3">
-        <label asp-for="IdUtilisateur" class="form-label">
-            Utilisateur
-        </label>
-
-        <select asp-for="IdUtilisateur"
-                asp-items="ViewBag.IdUtilisateur"
-                class="form-select">
-            <option value="">Choisir un utilisateur</option>
-        </select>
-    </div>
-
-    <div class="col-md-4 mb-3">
-        <label asp-for="IdClient" class="form-label">
-            Client
-        </label>
-
-        <select asp-for="IdClient"
-                asp-items="ViewBag.IdClient"
-                class="form-select">
-            <option value="">Client anonyme</option>
-        </select>
-    </div>
-
-</div>
-
-<hr />
-
-<h4>Panier de vente</h4>
-
-<div class="table-responsive">
-    <table class="table table-bordered">
-
-        <thead>
-            <tr>
-                <th>Médicament / Lot</th>
-                <th>Stock disponible</th>
-                <th>Quantité</th>
-                <th>Prix unitaire</th>
-                <th>Sous-total</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-
-        <tbody id="lignes">
-
-            @for (int i = 0; i < Model.Lignes.Count; i++)
-            {
-                <tr>
-                    <td>
-                        <select asp-for="Lignes[i].IdLot"
-                                class="form-select lot"
-                                required>
-
-                            <option value="">Choisir un lot</option>
-
-                            @foreach (var lot in lots)
-                            {
-                                <option value="@lot.IdLot"
-                                        data-stock="@lot.QuantiteStock"
-                                        data-prix="@lot.Medicament.PrixVente.ToString(CultureInfo.InvariantCulture)">
-                                    @lot.Medicament.Nom - @lot.NumeroLot
-                                </option>
-                            }
-
-                        </select>
-                    </td>
-
-                    <td class="stock">0</td>
-
-                    <td>
-                        <input asp-for="Lignes[i].Quantite"
-                               type="number"
-                               min="1"
-                               step="1"
-                               class="form-control quantite"
-                               required />
-                    </td>
-
-                    <td class="prix">0.00 DH</td>
-
-                    <td class="sous-total">0.00 DH</td>
-
-                    <td>
-                        <button type="button"
-                                class="btn btn-danger btn-sm supprimer">
-                            Supprimer
-                        </button>
-                    </td>
-                </tr>
-            }
-
-        </tbody>
-    </table>
-</div>
-
-<button type="button"
-        id="ajouterLigne"
-        class="btn btn-outline-primary">
-    + Ajouter un article
-</button>
-
-<hr />
-
-<div id="erreurStock" class="alert alert-danger d-none">
-    Vérifiez les lots, les quantités et le stock disponible.
-</div>
-
-<div class="text-end">
-    <h3>
-        Total :
-        <span id="montantTotal" class="text-success">
-            0.00 DH
-        </span>
-    </h3>
-</div>
-
-<template id="ligneTemplate">
-    <tr>
-
-        <td>
-            <select class="form-select lot" required>
-
-                <option value="">Choisir un lot</option>
-
-                @foreach (var lot in lots)
-                {
-                    <option value="@lot.IdLot"
-                            data-stock="@lot.QuantiteStock"
-                            data-prix="@lot.Medicament.PrixVente.ToString(CultureInfo.InvariantCulture)">
-                        @lot.Medicament.Nom - @lot.NumeroLot
-                    </option>
-                }
-
+<div class="pos-layout" data-pos data-url="@Url.Action("Products")" data-cart="@JsonSerializer.Serialize(cart, json)">
+    <section class="panel pos-catalog" aria-labelledby="catalog-title">
+        <header class="panel-head"><h2 id="catalog-title">Catalogue en caisse</h2><p>Les lots à échéance la plus proche sont servis en premier.</p></header>
+        <div class="pos-search">
+            <label class="list-search">
+                <span class="visually-hidden">Médicament, code-barres ou lot</span><i class="bi bi-search" aria-hidden="true"></i>
+                <input class="form-control" type="search" data-product-query maxlength="100" placeholder="Nom, code-barres ou lot"
+                       value="@query" autocomplete="off" aria-describedby="barcode-help" />
+            </label>
+            <button class="btn btn-outline-secondary" type="button" data-product-search>Rechercher</button>
+        </div>
+        <p class="form-text" id="barcode-help">Scannez un code-barres ou saisissez-le et appuyez sur Entrée pour ajouter l’article.</p>
+        <div class="pos-filter">
+            <label for="pos-category" class="form-label">Catégorie</label>
+            <select id="pos-category" class="form-select" asp-items="ViewBag.Categories" data-product-category>
+                <option value="">Toutes les catégories</option>
             </select>
-        </td>
-
-        <td class="stock">0</td>
-
-        <td>
-            <input type="number"
-                   min="1"
-                   step="1"
-                   value="1"
-                   class="form-control quantite"
-                   required />
-        </td>
-
-        <td class="prix">0.00 DH</td>
-
-        <td class="sous-total">0.00 DH</td>
-
-        <td>
-            <button type="button"
-                    class="btn btn-danger btn-sm supprimer">
-                Supprimer
+        </div>
+        <p class="pos-status" data-product-status role="status"></p>
+        <ul class="pos-products" data-products></ul>
+    </section>
+    <section class="panel pos-cart" aria-labelledby="cart-title">
+        <header class="panel-head"><h2 id="cart-title">Panier</h2><p>Employé connecté · @ViewBag.UtilisateurConnecte</p></header>
+        <div class="pos-meta">
+            <div><label class="form-label" asp-for="DateVente">Date de vente</label><input class="form-control" asp-for="DateVente" />
+                <span class="text-danger" asp-validation-for="DateVente"></span></div>
+            <div><label class="form-label" asp-for="IdClient">Client (facultatif)</label>
+                <select class="form-select" asp-for="IdClient" asp-items="ViewBag.IdClient"><option value="">Client de passage</option></select></div>
+        </div>
+        <ul class="pos-items" data-cart-items></ul>
+        <div class="empty-state" data-cart-empty><i class="bi bi-basket3" aria-hidden="true"></i><p>Ajoutez un article au panier.</p></div>
+        <p data-cart-status role="status" class="text-danger"></p>
+        <div class="pos-total"><strong>Total estimé</strong><output data-cart-total>0,00 MAD</output></div>
+        <div class="action-group pos-checkout">
+            <button class="btn btn-primary" type="submit" data-cart-submit disabled>
+                @(editing ? "Enregistrer les modifications" : "Enregistrer la vente")
             </button>
-        </td>
-
-    </tr>
-</template>
-
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-
-        const lignes = document.getElementById("lignes");
-        const template = document.getElementById("ligneTemplate");
-        const formulaire = lignes.closest("form");
-
-        function actualiserIndices() {
-
-            lignes.querySelectorAll("tr").forEach((ligne, index) => {
-
-                const lot = ligne.querySelector(".lot");
-                const quantite = ligne.querySelector(".quantite");
-
-                lot.name = `Lignes[${index}].IdLot`;
-                quantite.name = `Lignes[${index}].Quantite`;
-
-                lot.id = `Lignes_${index}__IdLot`;
-                quantite.id = `Lignes_${index}__Quantite`;
-            });
-        }
-
-        function calculerTotal() {
-
-            let total = 0;
-            let erreur = lignes.querySelectorAll("tr").length === 0;
-
-            const quantitesParLot = {};
-
-            lignes.querySelectorAll("tr").forEach(ligne => {
-
-                const select = ligne.querySelector(".lot");
-                const option = select.selectedOptions[0];
-
-                const idLot = select.value;
-                const stock = Number(option?.dataset.stock) || 0;
-                const prix = Number(option?.dataset.prix) || 0;
-
-                const quantite = Number(
-                    ligne.querySelector(".quantite").value
-                );
-
-                const sousTotal = quantite * prix;
-
-                ligne.querySelector(".stock").textContent = stock;
-
-                ligne.querySelector(".prix").textContent =
-                    prix.toFixed(2) + " DH";
-
-                ligne.querySelector(".sous-total").textContent =
-                    sousTotal.toFixed(2) + " DH";
-
-                ligne.classList.remove("table-danger");
-
-                if (!idLot ||
-                    !Number.isInteger(quantite) ||
-                    quantite <= 0 ||
-                    prix <= 0) {
-
-                    erreur = true;
-                    ligne.classList.add("table-danger");
-                }
-
-                if (idLot) {
-                    quantitesParLot[idLot] =
-                        (quantitesParLot[idLot] || 0) + quantite;
-                }
-
-                total += sousTotal;
-            });
-
-            // Vérifier la quantité totale demandée pour chaque lot.
-            lignes.querySelectorAll("tr").forEach(ligne => {
-
-                const select = ligne.querySelector(".lot");
-                const option = select.selectedOptions[0];
-
-                const stock = Number(option?.dataset.stock) || 0;
-
-                if (select.value &&
-                    quantitesParLot[select.value] > stock) {
-
-                    erreur = true;
-                    ligne.classList.add("table-danger");
-                }
-            });
-
-            document.getElementById("montantTotal").textContent =
-                total.toFixed(2) + " DH";
-
-            document.getElementById("erreurStock")
-                .classList.toggle("d-none", !erreur);
-
-            return !erreur;
-        }
-
-        document.getElementById("ajouterLigne")
-            .addEventListener("click", function () {
-
-                lignes.appendChild(
-                    template.content.cloneNode(true)
-                );
-
-                actualiserIndices();
-                calculerTotal();
-            });
-
-        lignes.addEventListener("click", function (event) {
-
-            if (event.target.classList.contains("supprimer")) {
-
-                if (lignes.querySelectorAll("tr").length <= 1) {
-                    alert("Conservez au moins un article.");
-                    return;
-                }
-
-                event.target.closest("tr").remove();
-
-                actualiserIndices();
-                calculerTotal();
-            }
-        });
-
-        lignes.addEventListener("input", calculerTotal);
-        lignes.addEventListener("change", calculerTotal);
-
-        formulaire.addEventListener("submit", function (event) {
-
-            actualiserIndices();
-
-            if (!calculerTotal()) {
-                event.preventDefault();
-            }
-        });
-
-        if (lignes.querySelectorAll("tr").length === 0) {
-            lignes.appendChild(template.content.cloneNode(true));
-        }
-
-        actualiserIndices();
-        calculerTotal();
-    });
-</script>
+            <a class="btn btn-outline-secondary" asp-action="Index">Annuler</a>
+            <p class="form-text">L’encaissement et le reçu sont disponibles après validation de la vente.</p>
+        </div>
+        <noscript><p class="text-danger">Activez JavaScript pour utiliser la caisse.</p></noscript>
+    </section>
+    <template data-product-template>
+        <li class="pos-product">
+            <span class="metric-icon mint"><i class="bi bi-capsule" aria-hidden="true"></i></span>
+            <div><strong data-name></strong><small data-meta></small></div>
+            <div class="pos-product-action"><strong data-price></strong><button class="btn btn-outline-primary" type="button" data-add>Ajouter</button></div>
+        </li>
+    </template>
+    <template data-cart-template>
+        <li class="pos-cart-row">
+            <div><strong data-name></strong><small data-meta></small></div>
+            <label><span class="visually-hidden" data-quantity-label>Quantité</span>
+                <input class="form-control" type="number" min="1" step="1" inputmode="numeric" required data-quantity />
+            </label>
+            <strong data-subtotal></strong>
+            <button type="button" class="icon-button text-danger" data-remove><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            <input type="hidden" data-lot-id />
+        </li>
+    </template>
+</div>

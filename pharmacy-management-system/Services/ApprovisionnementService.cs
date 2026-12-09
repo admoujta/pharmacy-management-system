@@ -112,7 +112,7 @@ namespace pharmacy_management_system.Services
         // VALIDATION ET MISE A JOUR DU STOCK
         // ==========================================
 
-        public async Task ValiderAsync(int id)
+        public async Task ValiderAsync(int id, EmployeOperation employe)
         {
             await using var transaction =
                 await _context.Database.BeginTransactionAsync(
@@ -124,6 +124,7 @@ namespace pharmacy_management_system.Services
                     await _context.Approvisionnements
                         .Include(a => a.Lignes)
                         .ThenInclude(l => l.Lot)
+                        .ThenInclude(l => l.Medicament)
                         .FirstOrDefaultAsync(a =>
                             a.IdApprovisionnement == id);
 
@@ -161,6 +162,8 @@ namespace pharmacy_management_system.Services
                 {
                     ligne.Lot.QuantiteStock = checked(
                         ligne.Lot.QuantiteStock + ligne.Quantite);
+                    _context.Stock(ligne.Lot, OperationsLog.Approvisionnement, approvisionnement.IdApprovisionnement,
+                        ligne.Quantite, employe);
                 }
 
                 approvisionnement.Valider();

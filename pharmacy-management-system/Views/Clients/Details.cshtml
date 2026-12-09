@@ -4,10 +4,10 @@
     ViewData["Title"] = "Détails du client";
 }
 
-<h1>Détails du client</h1>
+<header class="page-heading"><div><h1>Détails du client</h1></div></header>
 
-<hr />
-
+<div class="module-view">
+<section class="panel">
 <dl class="row">
 
     <dt class="col-sm-3">Identifiant</dt>
@@ -36,3 +36,6 @@
 <a asp-action="Index" class="btn btn-secondary">
     Retour à la liste
 </a>
+<a asp-action="Achats" asp-route-id="@Model.IdClient" class="btn btn-outline-primary"><i class="bi bi-clock-history"></i> Historique des achats</a>
+</section>
+</div>

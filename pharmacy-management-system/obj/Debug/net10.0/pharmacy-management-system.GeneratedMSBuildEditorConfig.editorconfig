@@ -43,6 +43,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxMb2dpbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Account/Profile.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxQcm9maWxlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Approvisionnements/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXBwcm92aXNpb25uZW1lbnRzXENyZWF0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
@@ -87,6 +91,14 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2F0ZWdvcmllc1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Categories/_Formulaire.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2F0ZWdvcmllc1xfRm9ybXVsYWlyZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Clients/Achats.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2xpZW50c1xBY2hhdHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Clients/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2xpZW50c1xDcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -105,6 +117,30 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Clients/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2xpZW50c1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Depenses/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGVwZW5zZXNcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Depenses/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGVwZW5zZXNcRGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Depenses/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGVwZW5zZXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Factures/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRmFjdHVyZXNcRGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Factures/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRmFjdHVyZXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Finance/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRmluYW5jZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Fournisseurs/Create.cshtml]
@@ -151,6 +187,22 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxfUmVjZW50VHJhbnNhY3Rpb25zLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Inventaires/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW52ZW50YWlyZXNcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Inventaires/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW52ZW50YWlyZXNcRGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Inventaires/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW52ZW50YWlyZXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Journal/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSm91cm5hbFxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Login.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTG9naW4uY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -195,6 +247,14 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVkaWNhbWVudHNcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Medicaments/_Formulaire.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVkaWNhbWVudHNcX0Zvcm11bGFpcmUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Mouvements/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTW91dmVtZW50c1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Paiements/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGFpZW1lbnRzXENyZWF0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
@@ -207,8 +267,24 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGFpZW1lbnRzXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Parametres/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGFyYW1ldHJlc1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/PasswordManagement/SetPassword.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGFzc3dvcmRNYW5hZ2VtZW50XFNldFBhc3N3b3JkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Retours/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmV0b3Vyc1xDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Retours/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmV0b3Vyc1xEZXRhaWxzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Retours/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmV0b3Vyc1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Roles/Create.cshtml]
@@ -231,6 +307,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUm9sZXNcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Sauvegardes/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2F1dmVnYXJkZXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
@@ -243,8 +323,24 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9GbGFzaE1lc3NhZ2VzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Shared/_ListFooter.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MaXN0Rm9vdGVyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Shared/_ListHeader.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MaXN0SGVhZGVyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Shared/_RowActions.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9Sb3dBY3Rpb25zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Shared/_Sidebar.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9TaWRlYmFyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Shared/_SortHeading.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9Tb3J0SGVhZGluZy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Shared/_ValidationScriptsPartial.cshtml]
@@ -289,6 +385,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Ventes/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVmVudGVzXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Ventes/Receipt.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVmVudGVzXFJlY2VpcHQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/moujt/Desktop/pharmacy-management-system/pharmacy-management-system/Views/Ventes/_Formulaire.cshtml]

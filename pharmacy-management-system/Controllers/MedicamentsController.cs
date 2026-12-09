@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using pharmacy_management_system.ViewModels;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using pharmacy_management_system.Models;
@@ -19,13 +20,23 @@ namespace pharmacy_management_system.Controllers
         }
 
         // GET: Medicaments
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index([FromQuery] ListQuery options, [FromServices] pharmacy_management_system.Services.InventoryService inventory)
         {
-            var medicaments = await _context.Medicaments
-                .Include(m => m.Categorie)
-                .ToListAsync();
+            var query = inventory.Medicines(DateTime.Today);
+            var q = options.Search;
+            if (q.Length > 0)
+                query = query.Where(m => m.Name.Contains(q) || m.Barcode.Contains(q) || m.Category.Contains(q));
 
-            return View(medicaments);
+            query = options.Filtre switch
+            {
+                "alertes" => query.Where(m => m.Units == 0 || m.Units <= m.Threshold),
+                "rupture" => query.Where(m => m.Units == 0),
+                "faible" => query.Where(m => m.Units > 0 && m.Units <= m.Threshold),
+                "disponible" => query.Where(m => m.Units > 0 && m.Units > m.Threshold),
+                _ => query
+            };
+
+            return await this.ListViewAsync(query.SortBy(m => m.Name, m => m.Id, options.Reverse), options);
         }
 
         // GET: Medicaments/Details/5
@@ -72,6 +83,7 @@ namespace pharmacy_management_system.Controllers
                 _context.Medicaments.Add(medicament);
                 await _context.SaveChangesAsync();
 
+                TempData["Success"] = "Médicament ajouté.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -130,6 +142,7 @@ namespace pharmacy_management_system.Controllers
                     throw;
                 }
 
+                TempData["Success"] = "Médicament modifié.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -180,6 +193,7 @@ namespace pharmacy_management_system.Controllers
             _context.Medicaments.Remove(medicament);
             await _context.SaveChangesAsync();
 
+            TempData["Success"] = "Médicament supprimé.";
             return RedirectToAction(nameof(Index));
         }
 

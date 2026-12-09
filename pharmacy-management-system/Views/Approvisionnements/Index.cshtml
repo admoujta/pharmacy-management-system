@@ -1,115 +1,41 @@
+@using pharmacy_management_system.ViewModels
 @model IEnumerable<pharmacy_management_system.Models.Approvisionnement>
-
 @{
-    ViewData["Title"] = "Gestion des approvisionnements";
+    ViewData["Title"] = "Approvisionnements";
 }
-
-<h1>Gestion des approvisionnements</h1>
-
-@if (TempData["Success"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["Success"]
-    </div>
-}
-
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger">
-        @TempData["Error"]
-    </div>
-}
-
-<p>
-    <a asp-action="Create" class="btn btn-success">
-        + Nouvel approvisionnement
-    </a>
-</p>
-
-<div class="table-responsive">
-
-    <table class="table table-striped table-hover">
-
-        <thead>
-            <tr>
-                <th>Référence</th>
-                <th>Date</th>
-                <th>Fournisseur</th>
-                <th>Utilisateur</th>
-                <th>Total (DH)</th>
-                <th>Statut</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-
-        <tbody>
-
-            @foreach (var item in Model)
-            {
-                <tr>
-
-                    <td>APP-@item.IdApprovisionnement</td>
-
-                    <td>
-                        @item.DateApprovisionnement.ToString("dd/MM/yyyy")
-                    </td>
-
-                    <td>@item.Fournisseur?.Nom</td>
-
-                    <td>
-                        @item.Utilisateur?.Nom
-                        @item.Utilisateur?.Prenom
-                    </td>
-
-                    <td>
-                        @item.CalculerTotal().ToString("N2") DH
-                    </td>
-
-                    <td>
-                        @if (item.Statut == "Valide")
-                        {
-                            <span class="badge bg-success">
-                                Validé
-                            </span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-warning text-dark">
-                                En attente
-                            </span>
-                        }
-                    </td>
-
-                    <td>
-
-                        <a asp-action="Details"
-                           asp-route-id="@item.IdApprovisionnement"
-                           class="btn btn-sm btn-info">
-                            Détails
-                        </a>
-
-                        @if (item.Statut == "En attente")
-                        {
-                            <a asp-action="Edit"
-                               asp-route-id="@item.IdApprovisionnement"
-                               class="btn btn-sm btn-primary">
-                                Modifier
-                            </a>
-
-                            <a asp-action="Delete"
-                               asp-route-id="@item.IdApprovisionnement"
-                               class="btn btn-sm btn-danger">
-                                Supprimer
-                            </a>
-                        }
-
-                    </td>
-
-                </tr>
-            }
-
-        </tbody>
-
-    </table>
-
-</div>
+<partial name="_ListHeader" model='new ListHeader("Approvisionnements", "Nouvel approvisionnement", "Plus récents", "Plus anciens", ("Valide", "Validés"), ("En attente", "En attente"))' />
+<section class="list-panel" aria-label="Approvisionnements">
+    @if (Model.Any())
+    {
+        <div class="table-responsive" tabindex="0" aria-label="Tableau défilant">
+            <table class="table nova-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Référence</th>
+                        <partial name="_SortHeading" model='("Date", true)' />
+                        <th scope="col">Fournisseur</th>
+                        <th scope="col">Employé</th>
+                        <th class="num" scope="col">Montant</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><strong>#@item.IdApprovisionnement</strong></td>
+                            <td>@item.DateApprovisionnement.ToString("dd/MM/yyyy")</td>
+                            <td>@item.Fournisseur.Nom</td>
+                            <td>@item.Utilisateur.Prenom @item.Utilisateur.Nom</td>
+                            <td class="num">@item.CalculerTotal().ToString("N2") MAD</td>
+                            <td><span class="badge @(item.Statut == "Valide" ? "bg-success" : "bg-warning")">@(item.Statut == "Valide" ? "Validé" : item.Statut)</span></td>
+                            <td><partial name="_RowActions" model='new RowActions(item.IdApprovisionnement, item.Statut == "En attente", item.Statut == "En attente")' /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_ListFooter" />
+</section>

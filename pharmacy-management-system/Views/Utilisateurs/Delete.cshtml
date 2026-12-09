@@ -4,12 +4,10 @@
     ViewData["Title"] = "Supprimer un utilisateur";
 }
 
-<h1>Supprimer un utilisateur</h1>
+<header class="page-heading"><div><h1>Supprimer un utilisateur</h1><p>Voulez-vous vraiment supprimer cet utilisateur ?</p></div></header>
 
-<h4 class="text-danger">
-    Voulez-vous vraiment supprimer cet utilisateur ?
-</h4>
-
+<div class="module-view">
+<section class="panel form-panel">
 <hr />
 
 <div asp-validation-summary="All"
@@ -52,3 +50,5 @@
     </a>
 
 </form>
+</section>
+</div>

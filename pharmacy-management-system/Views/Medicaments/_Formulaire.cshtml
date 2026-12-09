@@ -1,0 +1,31 @@
+@model pharmacy_management_system.Models.Medicament
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Nom" class="form-label">Nom du médicament</label>
+        <input asp-for="Nom" class="form-control" />
+        <span asp-validation-for="Nom" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="CodeBarres" class="form-label">Code-barres</label>
+        <input asp-for="CodeBarres" class="form-control" />
+        <span asp-validation-for="CodeBarres" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="PrixVente" class="form-label">Prix de vente (MAD)</label>
+        <input asp-for="PrixVente" class="form-control" type="number" min="0" step="0.01" />
+        <span asp-validation-for="PrixVente" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="SeuilAlerte" class="form-label">Seuil d’alerte</label>
+        <input asp-for="SeuilAlerte" class="form-control" type="number" min="0" step="1" />
+        <span asp-validation-for="SeuilAlerte" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="IdCategorie" class="form-label">Catégorie</label>
+        <select asp-for="IdCategorie" asp-items="ViewBag.IdCategorie" class="form-select"><option value="">Choisir une catégorie</option></select>
+        <span asp-validation-for="IdCategorie" class="text-danger"></span>
+    </div>
+    <div class="action-group">
+        <button class="btn btn-primary" type="submit">Enregistrer</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Annuler</a>
+    </div>

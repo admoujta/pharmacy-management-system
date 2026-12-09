@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using pharmacy_management_system.Models;
 using Microsoft.EntityFrameworkCore;
 using pharmacy_management_system.Data;
 using pharmacy_management_system.Services;
@@ -23,16 +24,19 @@ namespace pharmacy_management_system.Controllers
         }
 
         // GET: Paiements
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index([FromQuery] ListQuery options)
         {
-            var paiements = await _context.Paiements
-                .AsNoTracking()
-                .Include(p => p.Vente)
-                    .ThenInclude(v => v.Client)
-                .OrderByDescending(p => p.DatePaiement)
-                .ToListAsync();
+            IQueryable<Paiement> query = _context.Paiements.AsNoTracking().Include(p => p.Vente).ThenInclude(v => v.Client);
+            var q = options.Search;
+            var number = int.TryParse(q.TrimStart('#'), out var parsed) && parsed > 0 ? parsed : 0;
+            if (q.Length > 0)
+                query = query.Where(m => m.IdPaiement == number || m.IdVente == number || (m.Vente.Client != null && (m.Vente.Client.Nom + " " + m.Vente.Client.Prenom).Contains(q)));
 
-            return View(paiements);
+            if (options.Filtre is "Especes" or "Carte" or "Virement")
+                query = query.Where(m => m.ModePaiement == options.Filtre);
+
+            ViewData["TotalCollected"] = await query.SumAsync(payment => payment.Montant, HttpContext.RequestAborted);
+            return await this.ListViewAsync(query.SortBy(m => m.DatePaiement, m => m.IdPaiement, !options.Reverse), options);
         }
 
         // GET: Paiements/Details/5
@@ -48,13 +52,10 @@ namespace pharmacy_management_system.Controllers
             if (paiement == null)
                 return NotFound();
 
-            ViewBag.MontantPaye =
-                await _service.CalculerMontantPayeAsync(
-                    paiement.IdVente);
-
-            ViewBag.ResteAPayer =
-                paiement.Vente.MontantTotal -
-                (decimal)ViewBag.MontantPaye;
+            var balance = await _context.BalanceAsync(paiement.IdVente, paiement.Vente.MontantTotal);
+            ViewBag.MontantPaye = balance.Encaisse;
+            ViewBag.ResteAPayer = balance.Reste;
+            ViewBag.MontantNet = balance.Net;
 
             return View(paiement);
         }
@@ -146,34 +147,16 @@ namespace pharmacy_management_system.Controllers
         // CHARGEMENT DES VENTES NON SOLDEES
         private async Task ChargerVentesAsync()
         {
-            var ventes = await _context.Ventes
-                .AsNoTracking()
-                .Where(v => v.Statut == "Valide")
-                .Select(v => new
-                {
-                    v.IdVente,
-
-                    Total = v.MontantTotal,
-
-                    Paye = _context.Paiements
-                        .Where(p => p.IdVente == v.IdVente)
-                        .Sum(p => (decimal?)p.Montant) ?? 0m,
-
-                    Client = v.Client == null
-                        ? "Client anonyme"
-                        : v.Client.Nom + " " + v.Client.Prenom
-                })
-                .Where(v => v.Total > v.Paye)
-                .OrderByDescending(v => v.IdVente)
-                .ToListAsync();
+            var ventes = await _context.Positions(_context.Ventes.AsNoTracking().Where(v => v.Statut == "Valide"))
+                .Where(v => v.Net > v.Encaisse).OrderByDescending(v => v.Id).ToListAsync();
 
             ViewBag.Ventes = ventes.Select(v =>
                 new VentePaiementOption
                 {
-                    IdVente = v.IdVente,
+                    IdVente = v.Id,
                     Client = v.Client,
-                    Total = v.Total,
-                    Paye = v.Paye
+                    Total = v.Net,
+                    Paye = v.Encaisse
                 }).ToList();
         }
     }

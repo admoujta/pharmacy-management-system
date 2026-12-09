@@ -1,0 +1,32 @@
+@model pharmacy_management_system.ViewModels.ReturnInput
+@{ ViewData["Title"] = "Enregistrer un retour"; }
+<header class="page-heading"><div><h1>Enregistrer un retour</h1><p>Les produits retournés sont enregistrés en quarantaine.</p></div></header>
+<section class="panel form-panel">
+    <form asp-action="Create" method="get" class="list-toolbar">
+        <label for="venteRecherche">Numéro de vente validée</label>
+        <input class="form-control" type="number" min="1" name="vente" id="venteRecherche" value="@(Model.Vente > 0 ? Model.Vente : null)" required />
+        <button class="btn btn-outline-secondary" type="submit">Afficher les articles</button>
+    </form>
+    @if (ViewBag.HasLines == true)
+    {
+        <form asp-action="Create" method="post" data-confirm="Enregistrer le retour et, si nécessaire, le remboursement indiqué par le solde ?" class="form-grid">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <input asp-for="Vente" type="hidden" />
+            <div class="mb-3"><label asp-for="Ligne" class="form-label">Article / lot</label><select asp-for="Ligne" asp-items="ViewBag.Lignes" class="form-select" required><option value="">Choisir</option></select></div>
+            <div class="mb-3"><label asp-for="Quantite" class="form-label">Quantité</label><input asp-for="Quantite" type="number" min="1" class="form-control" required /></div>
+            <div class="mb-3"><label asp-for="Motif" class="form-label">Motif</label><textarea asp-for="Motif" class="form-control" maxlength="250" required></textarea></div>
+            <div class="mb-3"><label asp-for="Mode" class="form-label">Mode de remboursement, si nécessaire</label>
+                <select asp-for="Mode" class="form-select"><option value="">Choisir</option><option value="Especes">Espèces</option><option>Carte</option><option>Virement</option></select>
+                <small class="form-text">L’avoir réduit d’abord le solde dû. Le montant déjà payé en trop est remboursé.</small>
+            </div>
+            <div class="action-group">
+                <button class="btn btn-primary" type="submit">Confirmer le retour</button>
+            </div>
+        </form>
+    }
+    else if (Model.Vente > 0)
+    {
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <p class="text-muted mb-0">Aucun article retournable pour cette vente.</p>
+    }
+</section>

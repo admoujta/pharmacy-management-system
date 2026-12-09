@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using pharmacy_management_system.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using pharmacy_management_system.Models;
 using pharmacy_management_system.Data;
@@ -18,9 +19,19 @@ namespace pharmacy_management_system.Controllers
         }
 
         // GET: Categories
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index([FromQuery] ListQuery options)
         {
-            return View(await _context.Categories.ToListAsync());
+            var query = _context.Categories.AsNoTracking();
+            var q = options.Search;
+            if (q.Length > 0)
+                query = query.Where(m => m.Libelle.Contains(q) || (m.Description != null && m.Description.Contains(q)));
+
+            if (options.Filtre == "renseignee")
+                query = query.Where(m => m.Description != null && m.Description != "");
+            else if (options.Filtre == "vide")
+                query = query.Where(m => m.Description == null || m.Description == "");
+
+            return await this.ListViewAsync(query.SortBy(m => m.Libelle, m => m.IdCategorie, options.Reverse), options);
         }
 
         // GET: Categories/Details/1
@@ -59,6 +70,7 @@ namespace pharmacy_management_system.Controllers
                 _context.Add(categorie);
                 await _context.SaveChangesAsync();
 
+                TempData["Success"] = "Catégorie ajoutée.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -112,6 +124,7 @@ namespace pharmacy_management_system.Controllers
                     throw;
                 }
 
+                TempData["Success"] = "Catégorie modifiée.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -163,6 +176,7 @@ namespace pharmacy_management_system.Controllers
             _context.Categories.Remove(categorie);
             await _context.SaveChangesAsync();
 
+            TempData["Success"] = "Catégorie supprimée.";
             return RedirectToAction(nameof(Index));
         }
 

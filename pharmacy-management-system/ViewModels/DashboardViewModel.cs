@@ -6,6 +6,7 @@ public sealed class DashboardViewModel
 {
     public required DashboardPeriod Period { get; init; }
     public decimal VentesJour { get; init; }
+    public int NombreVentesJour { get; init; }
     public decimal VentesSemaine { get; init; }
     public decimal VentesMois { get; init; }
     public decimal PaiementsCollectes { get; init; }

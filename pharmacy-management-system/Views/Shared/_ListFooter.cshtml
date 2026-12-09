@@ -1,0 +1,23 @@
+@{
+    var listPage = (pharmacy_management_system.ViewModels.ListPage)ViewData["ListPage"]!;
+}
+@if (listPage.Total == 0)
+{
+    <div class="empty-state"><i class="bi bi-inbox" aria-hidden="true"></i><p>Aucun résultat à afficher.</p></div>
+}
+@if (listPage.Pages > 1)
+{
+    <nav class="list-pagination" aria-label="Pagination">
+        <span>Page @listPage.Current sur @listPage.Pages</span>
+        @if (listPage.Current > 1)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Index" asp-route-q="@listPage.Query.Search"
+               asp-route-filtre="@listPage.Query.Filtre" asp-route-tri="@listPage.Query.Tri" asp-route-lot="@(ViewData["Lot"])" asp-route-page="@(listPage.Current - 1)">Précédent</a>
+        }
+        @if (listPage.Current < listPage.Pages)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Index" asp-route-q="@listPage.Query.Search"
+               asp-route-filtre="@listPage.Query.Filtre" asp-route-tri="@listPage.Query.Tri" asp-route-lot="@(ViewData["Lot"])" asp-route-page="@(listPage.Current + 1)">Suivant</a>
+        }
+    </nav>
+}

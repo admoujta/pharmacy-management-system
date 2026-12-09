@@ -4,27 +4,18 @@
     ViewData["Title"] = "Modifier une vente";
 }
 
-<h1>Modifier une vente</h1>
-
-<hr />
+<header class="page-heading"><div><h1>Modifier une vente</h1></div></header>
 
 <form asp-action="Edit"
       asp-route-id="@Model.IdVente"
-      method="post">
+      method="post" data-pos-form>
 
     <partial name="_Formulaire" model="Model" />
-
-    <button type="submit" class="btn btn-primary">
-        Enregistrer les modifications
-    </button>
-
-    <a asp-action="Index" class="btn btn-secondary">
-        Annuler
-    </a>
 
 </form>
 
 @section Scripts {
+    <script src="~/js/pos.js" asp-append-version="true"></script>
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }

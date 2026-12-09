@@ -1,0 +1,15 @@
+@model pharmacy_management_system.Models.ParametresPharmacie
+@{ ViewData["Title"] = "Paramètres de la pharmacie"; }
+<header class="page-heading"><div><h1>Paramètres de la pharmacie</h1><p>Coordonnées utilisées sur les nouvelles factures et les tickets.</p></div></header>
+<form asp-action="Index" method="post" class="form-grid panel form-panel">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="Nom" class="form-label">Nom de la pharmacie</label><input asp-for="Nom" class="form-control" required /></div>
+    <div class="mb-3"><label asp-for="Adresse" class="form-label">Adresse</label><input asp-for="Adresse" class="form-control" /></div>
+    <div class="mb-3"><label asp-for="Telephone" class="form-label">Téléphone</label><input asp-for="Telephone" type="tel" class="form-control" /></div>
+    <div class="mb-3"><label asp-for="Courriel" class="form-label">Courriel</label><input asp-for="Courriel" class="form-control" /></div>
+    <div class="mb-3"><label asp-for="IdentifiantFiscal" class="form-label">Identifiant fiscal (facultatif)</label><input asp-for="IdentifiantFiscal" class="form-control" /></div>
+    <div class="mb-3"><label asp-for="PiedFacture" class="form-label">Pied de facture</label><input asp-for="PiedFacture" class="form-control" /></div>
+    <div class="action-group">
+        <button class="btn btn-primary" type="submit">Enregistrer</button>
+    </div>
+</form>

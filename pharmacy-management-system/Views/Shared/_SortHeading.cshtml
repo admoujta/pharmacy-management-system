@@ -1,0 +1,8 @@
+@model (string Label, bool DescendingByDefault)
+@{
+    var listPage = (pharmacy_management_system.ViewModels.ListPage)ViewData["ListPage"]!;
+    var descending = Model.DescendingByDefault != listPage.Query.Reverse;
+}
+<th scope="col" aria-sort="@(descending ? "descending" : "ascending")">
+    @Model.Label <i class="bi @(descending ? "bi-arrow-down-short" : "bi-arrow-up-short")" aria-hidden="true"></i>
+</th>

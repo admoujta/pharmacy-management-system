@@ -1,59 +1,18 @@
 @model pharmacy_management_system.Models.Medicament
-
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Détails du médicament";
 }
-
-<h1>Details</h1>
-
-<div>
-    <h4>Medicament</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Nom)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Nom)
-        </dd>
+<header class="page-heading"><div><h1>Détails du médicament</h1></div></header>
+<section class="panel form-panel">
+    <dl class="record-fields">
+        <dt>Médicament</dt><dd>@(Model.Nom)</dd>
+        <dt>Code-barres</dt><dd>@(Model.CodeBarres)</dd>
+        <dt>Catégorie</dt><dd>@(Model.Categorie.Libelle)</dd>
+        <dt>Prix de vente</dt><dd>@($"{Model.PrixVente:N2} MAD")</dd>
+        <dt>Seuil d’alerte</dt><dd>@(Model.SeuilAlerte)</dd>
     </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CodeBarres)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CodeBarres)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PrixVente)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PrixVente)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.SeuilAlerte)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.SeuilAlerte)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IdCategorie)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IdCategorie)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Categorie)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Categorie)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.IdMedicament">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+    <div class="action-group">
+        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.IdMedicament">Modifier</a>
+        <a class="btn btn-outline-secondary" asp-action="Index">Retour à la liste</a>
+    </div>
+</section>

@@ -1,27 +1,65 @@
 @model IReadOnlyList<pharmacy_management_system.Services.InventoryAlert>
 @{
     ViewData["Title"] = "Notifications";
-    var page = ViewBag.Page as int? ?? 1;
-    var days = ViewBag.Jours as int? ?? 30;
+    int? current = ViewBag.Page;
+    int horizon = ViewBag.Jours;
+    string? filter = ViewBag.Etat;
+    var stock = User.IsInRole(pharmacy_management_system.Security.RoleNames.Administrateur) ||
+        User.IsInRole(pharmacy_management_system.Security.RoleNames.Pharmacien);
 }
-<header class="page-heading"><div><h1>Notifications</h1><p>Alertes accessibles avec votre rôle.</p></div>
-    @if (ViewBag.Page != null)
+<header class="page-heading"><div><h1>Notifications</h1><p>@(stock ? "Alertes de stock, de péremption et de paiement." : "Paiements en attente sur vos ventes.")</p></div>
+    @if (current is not null)
     {
+        <form asp-action="NotificationEtat" asp-route-jours="@horizon" asp-route-etat="@filter" asp-route-lu="true" method="post">
+            <button class="btn btn-outline-primary" type="submit"><i class="bi bi-check2-all"></i> Tout marquer comme lu</button>
+        </form>
+    }
+</header>
+@if (current is not null)
+{
+    <div class="action-group mb-3">
+        @if (stock)
+        {
         <nav class="segmented" aria-label="Horizon de péremption">
             @foreach (var option in new[] { 30, 60, 90 })
             {
-                <a class="@(option == days ? "selected" : null)" aria-current="@(option == days ? "true" : null)"
-                   asp-action="Notifications" asp-route-jours="@option">@option jours</a>
+                <a class="@(option == horizon ? "selected" : null)" aria-current="@(option == horizon ? "true" : null)"
+                   asp-action="Notifications" asp-route-jours="@option" asp-route-etat="@filter">@option jours</a>
             }
         </nav>
-    }
-</header>
-<section class="panel"><partial name="_InventoryAlerts" model="Model" /></section>
-@if (page > 1 || ViewBag.HasNext == true)
+        }
+        <nav class="segmented" aria-label="État de lecture">
+            @foreach (var option in new (string? Etat, string Nom)[] { (null, "Toutes"), ("non-lu", "Non lues"), ("lu", "Lues") })
+            {
+                <a class="@(option.Etat == filter ? "selected" : null)" aria-current="@(option.Etat == filter ? "true" : null)"
+                   asp-action="Notifications" asp-route-jours="@horizon" asp-route-etat="@option.Etat">@option.Nom</a>
+            }
+        </nav>
+    </div>
+}
+<section class="panel">
+    @if (Model.Count == 0) { <div class="empty-state"><i class="bi bi-check2-circle"></i><p>Aucune alerte à afficher.</p></div> }
+    <div class="activity-list">
+        @foreach (var alert in Model)
+        {
+            <div class="notification-row @(alert.Read ? "is-read" : "")">
+                <a asp-controller="@alert.Controller" asp-action="Details" asp-route-id="@alert.Id">
+                    <span class="metric-icon @(alert.Tone == "danger" ? "red" : "amber")"><i class="bi bi-exclamation-triangle"></i></span>
+                    <span><strong>@alert.Title</strong><small>@alert.Detail</small><small>@alert.Status · @(alert.Read ? "Lue" : "Non lue")</small></span>
+                </a>
+                <form asp-action="NotificationEtat" asp-route-jours="@horizon" asp-route-etat="@filter" asp-route-page="@current" method="post">
+                    <input type="hidden" name="cle" value="@alert.Key" /><input type="hidden" name="lu" value="@(!alert.Read ? "true" : "false")" />
+                    <button class="btn btn-outline-secondary btn-sm" type="submit">@(alert.Read ? "Marquer comme non lue" : "Marquer comme lue")</button>
+                </form>
+            </div>
+        }
+    </div>
+</section>
+@if (current > 1 || ViewBag.HasNext == true)
 {
     <nav class="list-pagination" aria-label="Pages de notifications">
-        @if (page > 1) { <a class="btn btn-outline-secondary" asp-action="Notifications" asp-route-jours="@days" asp-route-page="@(page - 1)">Précédent</a> }
-        <span>Page @page</span>
-        @if (ViewBag.HasNext == true) { <a class="btn btn-outline-secondary" asp-action="Notifications" asp-route-jours="@days" asp-route-page="@(page + 1)">Suivant</a> }
+        @if (current > 1) { <a class="btn btn-outline-secondary" asp-action="Notifications" asp-route-jours="@horizon" asp-route-etat="@filter" asp-route-page="@(current - 1)">Précédent</a> }
+        <span>Page @current</span>
+        @if (ViewBag.HasNext == true) { <a class="btn btn-outline-secondary" asp-action="Notifications" asp-route-jours="@horizon" asp-route-etat="@filter" asp-route-page="@(current + 1)">Suivant</a> }
     </nav>
 }

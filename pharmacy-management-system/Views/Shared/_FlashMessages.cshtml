@@ -1,8 +1,23 @@
-@if (TempData["Success"] is string success)
-{
-    <div class="alert alert-success" role="status"><i class="bi bi-check-circle" aria-hidden="true"></i> @success</div>
+@{
+    var success = TempData["Success"] as string;
+    var error = TempData["Error"] as string;
 }
-@if (TempData["Error"] is string error)
+@if (success is not null || error is not null)
 {
-    <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> @error</div>
+    <div class="flash-stack">
+        @if (success is not null)
+        {
+            <div class="alert alert-success alert-dismissible" role="status">
+                <i class="bi bi-check-circle" aria-hidden="true"></i> @success
+                <button class="btn-close" type="button" data-bs-dismiss="alert" aria-label="Fermer le message de confirmation"></button>
+            </div>
+        }
+        @if (error is not null)
+        {
+            <div class="alert alert-danger alert-dismissible" role="alert">
+                <i class="bi bi-exclamation-circle" aria-hidden="true"></i> @error
+                <button class="btn-close" type="button" data-bs-dismiss="alert" aria-label="Fermer le message d’erreur"></button>
+            </div>
+        }
+    </div>
 }

@@ -1,0 +1,13 @@
+@model pharmacy_management_system.Models.RetourVente
+@{ ViewData["Title"] = $"Retour #{Model.Id}"; }
+<header class="page-heading"><div><h1>Retour #@Model.Id</h1><p>@Model.Date.ToString("g") · @Model.Employe</p></div><span class="badge bg-warning">En quarantaine</span></header>
+<section class="panel form-panel">
+    <dl class="record-fields">
+        <dt>Article</dt><dd>@Model.Produit · lot @Model.Lot</dd><dt>Quantité</dt><dd>@Model.Quantite</dd>
+        <dt>Vente d’origine</dt><dd><a asp-controller="Ventes" asp-action="Details" asp-route-id="@Model.IdVente">Vente #@Model.IdVente</a></dd>
+        <dt>Avoir</dt><dd>@Model.Avoir.ToString("N2") MAD</dd>
+        <dt>Remboursement</dt><dd>@Model.Remboursement.ToString("N2") MAD @if (Model.Mode is not null) { <span>· @(Model.Mode == "Especes" ? "Espèces" : Model.Mode)</span> }</dd>
+        <dt>Motif</dt><dd>@Model.Motif</dd>
+    </dl>
+    <a class="btn btn-outline-secondary" asp-action="Index">Retour à la liste</a>
+</section>

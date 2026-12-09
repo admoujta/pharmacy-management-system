@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
+using System.Globalization;
+using Microsoft.AspNetCore.Mvc;
+using PdfSharp.Fonts;
 using pharmacy_management_system.Data;
 using pharmacy_management_system.Models;
 using pharmacy_management_system.Services;
@@ -11,11 +14,26 @@ using pharmacy_management_system.Security;
 using pharmacy_management_system.Services.Security;
 
 
-var builder = WebApplication.CreateBuilder(args);
+var seedDemo = args.Contains("--seed-demo", StringComparer.Ordinal);
+var builder = WebApplication.CreateBuilder(args.Where(arg => arg != "--seed-demo").ToArray());
+if (seedDemo)
+    builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.Warning);
+if (OperatingSystem.IsWindows())
+    GlobalFontSettings.UseWindowsFontsUnderWindows = true;
 
 // MVC
 builder.Services.AddControllersWithViews(options =>
-    options.Filters.Add<ForcePasswordChangeFilter>());
+{
+    options.Filters.Add<ForcePasswordChangeFilter>();
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    var messages = options.ModelBindingMessageProvider;
+    messages.SetValueMustNotBeNullAccessor(_ => "Ce champ est obligatoire.");
+    messages.SetValueMustBeANumberAccessor(_ => "Saisissez un nombre valide.");
+    messages.SetNonPropertyValueMustBeANumberAccessor(() => "Saisissez un nombre valide.");
+    messages.SetAttemptedValueIsInvalidAccessor((_, _) => "La valeur saisie est invalide.");
+    messages.SetNonPropertyAttemptedValueIsInvalidAccessor(_ => "La valeur saisie est invalide.");
+    messages.SetMissingBindRequiredValueAccessor(_ => "Ce champ est obligatoire.");
+});
 
 // SERVICES METIER
 builder.Services.AddHttpContextAccessor();
@@ -24,6 +42,13 @@ builder.Services.AddScoped<VenteService>();
 builder.Services.AddScoped<ApprovisionnementService>();
 builder.Services.AddScoped<PaiementService>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<InventoryService>();
+builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<PhysicalInventoryService>();
+builder.Services.AddScoped<ReturnsService>();
+builder.Services.AddScoped<BillingDocuments>();
+builder.Services.AddScoped<FinancialReports>();
+builder.Services.AddScoped<DatabaseBackups>();
 builder.Services.AddScoped<CookieSessionValidator>();
 builder.Services.AddScoped<ForcePasswordChangeFilter>();
 
@@ -107,6 +132,20 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
+if (seedDemo)
+{
+    if (!app.Environment.IsDevelopment() || args.Contains("--init-admin"))
+        throw new InvalidOperationException("L’import de démonstration doit être exécuté seul en développement.");
+
+    using var scope = app.Services.CreateScope();
+    var services = scope.ServiceProvider;
+    var seeder = new DemoDataSeeder(services.GetRequiredService<ApplicationDbContext>(),
+        services.GetRequiredService<IPasswordHasher<Utilisateur>>());
+    var report = await seeder.RunAsync(DateTime.Now, (role, email) => DemoPasswords.Read(app.Configuration, role, email));
+    report.WriteTo(Console.Out);
+    return;
+}
+
 // INITIALISATION ADMINISTRATEUR
 if (args.Contains("--init-admin"))
 {
@@ -129,6 +168,17 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseRequestLocalization(options =>
+{
+    // Use French presentation while keeping dot-decimal HTML number inputs bindable.
+    var culture = (CultureInfo)CultureInfo.GetCultureInfo("fr-MA").Clone();
+    culture.NumberFormat.NumberDecimalSeparator = ".";
+    options.SupportedCultures = [culture];
+    options.SupportedUICultures = [culture];
+    options.DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture(culture, culture);
+    options.RequestCultureProviders.Clear();
+});
 
 app.UseRouting();
 

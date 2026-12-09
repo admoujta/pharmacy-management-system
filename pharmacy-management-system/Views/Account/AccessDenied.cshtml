@@ -1,40 +1,12 @@
-﻿@{
+@{
     ViewData["Title"] = "Accès refusé";
 }
-
-<div class="container text-center py-5">
-
-    <h1 class="display-1 text-danger fw-bold">
-        403
-    </h1>
-
-    <h2>Accès refusé</h2>
-
-    <p class="text-muted">
-        Vous ne disposez pas des autorisations nécessaires
-        pour accéder à cette page.
-    </p>
-
-    <a asp-controller="Home"
-       asp-action="Index"
-       class="btn btn-success">
-
-        Retour à l'accueil
-
-    </a>
-
-    <form asp-controller="Account"
-          asp-action="Logout"
-          method="post"
-          class="d-inline">
-
-        <button type="submit"
-                class="btn btn-outline-danger">
-
-            Se déconnecter
-
-        </button>
-
-    </form>
-
-</div>
+<section class="panel form-panel">
+    <header class="page-heading"><div><h1>Accès refusé</h1><p>Votre rôle ne permet pas d’accéder à cette page.</p></div></header>
+    <div class="action-group">
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Retour au tableau de bord</a>
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            <button class="btn btn-outline-secondary" type="submit">Se déconnecter</button>
+        </form>
+    </div>
+</section>

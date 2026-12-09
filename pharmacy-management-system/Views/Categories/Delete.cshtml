@@ -1,55 +1,18 @@
 @model pharmacy_management_system.Models.Categorie
-
 @{
     ViewData["Title"] = "Supprimer une catégorie";
 }
-
-<h1>Supprimer une catégorie</h1>
-
-<h4 class="text-danger">
-    Voulez-vous vraiment supprimer cette catégorie ?
-</h4>
-
-<hr />
-
-<div asp-validation-summary="ModelOnly"
-     class="text-danger"></div>
-
-<div>
-    <dl class="row">
-
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Libelle)
-        </dt>
-
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Libelle)
-        </dd>
-
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Description)
-        </dt>
-
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Description)
-        </dd>
-
+<header class="page-heading"><div><h1>Supprimer une catégorie</h1><p>Confirmez la suppression de « @Model.Libelle ».</p></div></header>
+<section class="panel form-panel">
+    <dl class="record-fields">
+        <dt>Libellé</dt><dd>@(Model.Libelle)</dd>
+        <dt>Description</dt><dd>@(Model.Description)</dd>
     </dl>
-
-    <form asp-action="Delete"
-          asp-route-id="@Model.IdCategorie"
-          method="post">
-
-        <input type="hidden" asp-for="IdCategorie" />
-
-        <input type="submit"
-               value="Supprimer"
-               class="btn btn-danger" />
-
-        <a asp-action="Index"
-           class="btn btn-secondary">
-            Annuler
-        </a>
-
+    <form asp-action="Delete" asp-route-id="@Model.IdCategorie" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <div class="action-group">
+            <button class="btn btn-danger" type="submit">Supprimer</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Annuler</a>
+        </div>
     </form>
-</div>
+</section>

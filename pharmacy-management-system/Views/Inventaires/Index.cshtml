@@ -1,0 +1,18 @@
+@using pharmacy_management_system.ViewModels
+@model IEnumerable<pharmacy_management_system.Models.SessionInventaire>
+@{ ViewData["Title"] = "Inventaires physiques"; }
+<partial name="_ListHeader" model='new ListHeader("Inventaires physiques", "Ouvrir un inventaire", "Plus récents", "Plus anciens", ("Ouvert", "Ouverts"), ("Validé", "Validés"), ("Annulé", "Annulés"))' />
+<section class="list-panel">
+    <div class="table-responsive"><table class="table nova-table">
+        <thead><tr><th>Session</th><partial name="_SortHeading" model='("Ouverture", true)' /><th>Responsable</th><th>Statut</th><th>Action</th></tr></thead>
+        <tbody>
+        @foreach (var row in Model)
+        {
+            <tr><td><strong>@row.Libelle</strong></td><td>@row.Ouverture.ToString("g")</td><td>@row.Auteur</td>
+                <td><span class="badge bg-primary">@row.Statut</span></td>
+                <td><a asp-action="Details" asp-route-id="@row.Id">Ouvrir</a></td></tr>
+        }
+        </tbody>
+    </table></div>
+    <partial name="_ListFooter" />
+</section>

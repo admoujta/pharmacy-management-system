@@ -1,0 +1,20 @@
+@model pharmacy_management_system.ViewModels.RowActions
+<div class="dropdown row-actions">
+    <button type="button" class="icon-button" data-bs-toggle="dropdown" data-bs-boundary="viewport" aria-expanded="false"
+            aria-label="Actions pour la fiche @Model.Id"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
+    <div class="dropdown-menu dropdown-menu-end">
+        <a class="dropdown-item" asp-action="Details" asp-route-id="@Model.Id"><i class="bi bi-eye"></i> Détails</a>
+        @if (Model.Edit)
+        {
+            <a class="dropdown-item" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil"></i> Modifier</a>
+        }
+        @if (Model.Password)
+        {
+            <a class="dropdown-item" asp-controller="PasswordManagement" asp-action="SetPassword" asp-route-id="@Model.Id"><i class="bi bi-key"></i> Mot de passe</a>
+        }
+        @if (Model.Delete)
+        {
+            <a class="dropdown-item text-danger" asp-action="Delete" asp-route-id="@Model.Id"><i class="bi bi-trash"></i> Supprimer</a>
+        }
+    </div>
+</div>

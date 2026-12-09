@@ -1,0 +1,16 @@
+@using pharmacy_management_system.ViewModels
+@model IEnumerable<pharmacy_management_system.Models.Depense>
+@{ ViewData["Title"] = "Dépenses"; }
+<partial name="_ListHeader" model='new ListHeader("Dépenses", "Nouvelle dépense", "Plus récentes", "Plus anciennes", ("active", "Enregistrées"), ("annulee", "Annulées"))' />
+<section class="list-panel">
+    <div class="table-responsive"><table class="table nova-table"><thead><tr><partial name="_SortHeading" model='("Date", true)' /><th>Dépense</th><th>Catégorie</th><th class="num">Montant</th><th>Statut</th><th>Action</th></tr></thead>
+    <tbody>
+    @foreach (var row in Model)
+    {
+        <tr><td>@row.Date.ToString("d")</td><td><strong>@row.Libelle</strong></td><td>@row.Categorie</td><td class="num">@row.Montant.ToString("N2") MAD</td>
+            <td><span class="badge @(row.Annulation is null ? "bg-success" : "bg-secondary")">@(row.Annulation is null ? "Enregistrée" : "Annulée")</span></td>
+            <td><a asp-action="Details" asp-route-id="@row.Id">Détails</a></td></tr>
+    }
+    </tbody></table></div>
+    <partial name="_ListFooter" />
+</section>

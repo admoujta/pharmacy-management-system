@@ -301,17 +301,23 @@ Open **[https://localhost:7255](https://localhost:7255)**.
 
 ### 5. Demonstration accounts
 
-| Role | Email |
-| :--- | :--- |
-| Administrateur | `admin@nova.example` |
-| Pharmacien | `pharmacien@nova.example` |
-| Caissier | `caissier@nova.example` |
+For an isolated, local academic demonstration, the following public example credentials may be configured:
 
-There are no published default passwords. Use the passwords supplied during the seeding process or retrieve previously configured local User Secrets through **Manage User Secrets** in Visual Studio. The relevant keys are `DemoAccounts:Administrateur:Password`, `DemoAccounts:Pharmacien:Password` and `DemoAccounts:Caissier:Password`.
+| Role | Email | Local demo password |
+| :--- | :--- | :--- |
+| **Administrateur** | `admin@nova.example` | `admin12345678` |
+| **Pharmacien** | `pharmacien@nova.example` | `test123456789` |
+| **Caissier** | `caissier@nova.example` | `test123456789` |
 
-Initial demo accounts require a password change. After a password change, use the new password rather than the original seed value.
+> **Local demonstration only.** These public passwords must never be reused for personal accounts, real pharmacy data, or a publicly accessible deployment. Use unique, strong passwords in every non-demo environment.
 
-> Keep User Secrets, database backups and actual credentials outside version control. A separate existing administrator can be initialized using the development-only `--init-admin` workflow when its prerequisites are met.
+On a fresh installation, enter the corresponding example values during the seed password prompts if you want to reproduce this setup, or choose your own unique passwords. They are not hardcoded application defaults.
+
+Initial demo accounts require a password change. After changing a password, use the new value. Previously seeded accounts keep their existing passwords; rerunning the seeder does not reset them.
+
+For passwords configured locally, use **Manage User Secrets** in Visual Studio. The seed configuration keys are `DemoAccounts:Administrateur:Password`, `DemoAccounts:Pharmacien:Password` and `DemoAccounts:Caissier:Password`. Seed values may differ from current passwords after a change.
+
+Keep User Secrets, database backups and all non-demo credentials outside version control. A separate existing administrator can be initialized using the development-only `--init-admin` workflow when its prerequisites are met.
 
 ## Demonstration dataset
 

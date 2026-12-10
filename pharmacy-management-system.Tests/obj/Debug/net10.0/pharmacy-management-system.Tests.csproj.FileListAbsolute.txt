@@ -181,3 +181,4 @@ C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system.Tes
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system.Tests\bin\Debug\net10.0\PdfSharp.Quality.dll
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system.Tests\bin\Debug\net10.0\PdfSharp.Snippets.dll
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system.Tests\bin\Debug\net10.0\PdfSharp.WPFonts.dll
+C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system.Tests\bin\Debug\net10.0\libman.json

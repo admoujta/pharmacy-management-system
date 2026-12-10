@@ -1,16 +1,8 @@
 (() => {
     const root = document.documentElement;
-    const sidebar = document.querySelector('#sidebar');
-    const toggle = document.querySelector('#sidebarToggle');
-    const shell = document.querySelector('.app-shell');
-    const backdrop = document.querySelector('.nav-backdrop');
-    const drawerClose = document.querySelector('.drawer-close');
-    const desktop = matchMedia('(min-width: 992px)');
     const themes = document.querySelectorAll('[data-theme-toggle]');
-    const search = document.querySelector('.top-search input');
     const confirmDialog = document.querySelector('#nova-confirm');
     const confirmedForms = new WeakSet();
-    let sidebarTooltips = [];
     let pendingConfirmation;
 
     function save(key, value) {
@@ -20,60 +12,6 @@
             // Layout preferences are optional.
         }
     }
-
-    function updateNavigation() {
-        const drawerOpen = !desktop.matches && root.classList.contains('nav-open');
-        const compact = desktop.matches && root.classList.contains('nav-collapsed');
-        toggle?.setAttribute('aria-expanded', String(desktop.matches ? !compact : drawerOpen));
-        toggle?.setAttribute('aria-label', desktop.matches
-            ? (compact ? 'Développer le menu' : 'Réduire le menu')
-            : 'Ouvrir le menu');
-        if (sidebar && compact && sidebarTooltips.length === 0) {
-            sidebarTooltips = [...sidebar.querySelectorAll('.side-link')].map(link => new bootstrap.Tooltip(link, {
-                container: 'body', placement: 'right', title: link.getAttribute('aria-label')
-            }));
-        } else if (!compact) {
-            sidebarTooltips.forEach(tooltip => tooltip.dispose());
-            sidebarTooltips = [];
-        }
-        if (shell) shell.inert = drawerOpen;
-        if (sidebar) sidebar.inert = !desktop.matches && !drawerOpen;
-        if (drawerOpen) {
-            sidebar.setAttribute('role', 'dialog');
-            sidebar.setAttribute('aria-modal', 'true');
-        } else {
-            sidebar?.removeAttribute('role');
-            sidebar?.removeAttribute('aria-modal');
-        }
-    }
-
-    function closeDrawer() {
-        root.classList.remove('nav-open');
-        updateNavigation();
-        toggle?.focus();
-    }
-
-    toggle?.addEventListener('click', () => {
-        if (desktop.matches) {
-            const collapsed = root.classList.toggle('nav-collapsed');
-            save('nova-sidebar', collapsed ? 'collapsed' : 'expanded');
-            updateNavigation();
-            return;
-        }
-        root.classList.add('nav-open');
-        updateNavigation();
-        drawerClose?.focus();
-    });
-
-    backdrop?.addEventListener('click', closeDrawer);
-    drawerClose?.addEventListener('click', closeDrawer);
-    desktop.addEventListener('change', () => {
-        const hadFocus = sidebar?.contains(document.activeElement);
-        root.classList.remove('nav-open');
-        updateNavigation();
-        if (!desktop.matches && hadFocus) toggle?.focus();
-    });
-    updateNavigation();
 
     function updateThemeButton() {
         const dark = root.dataset.bsTheme === 'dark';
@@ -96,32 +34,6 @@
         });
     });
     updateThemeButton();
-
-    document.addEventListener('keydown', event => {
-        if (root.classList.contains('nav-open')) {
-            if (event.key === 'Escape') closeDrawer();
-            if (event.key === 'Tab') {
-                const controls = sidebar.querySelectorAll('a[href], button');
-                const first = controls[0];
-                const last = controls[controls.length - 1];
-                if (event.shiftKey && document.activeElement === first) {
-                    event.preventDefault();
-                    last.focus();
-                } else if (!event.shiftKey && document.activeElement === last) {
-                    event.preventDefault();
-                    first.focus();
-                }
-            }
-            return;
-        }
-        const commandSearch = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
-        const slashSearch = event.key === '/' && !event.ctrlKey && !event.metaKey &&
-            !event.target.closest('input, textarea, select, [contenteditable]');
-        if (!event.altKey && !confirmDialog?.open && (commandSearch || slashSearch) && search) {
-            event.preventDefault();
-            search.focus();
-        }
-    });
 
     document.querySelectorAll('[data-password-toggle]').forEach(button => {
         const input = document.getElementById(button.getAttribute('aria-controls'));

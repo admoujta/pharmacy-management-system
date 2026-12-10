@@ -261,8 +261,6 @@ C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\compressed\rqn9wkb5ez-{0}-6126ffzry7-6126ffzry7.gz
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\compressed\akdhqv81om-{0}-tvxmbjanec-tvxmbjanec.gz
 C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\compressed\l5vyx7ssep-{0}-1c5pksqbce-1c5pksqbce.gz
-C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\compressed\1gv0an236h-{0}-t91uyhqqdw-t91uyhqqdw.gz
-C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\compressed\og471spfk0-{0}-9xinp9z4aw-9xinp9z4aw.gz
 C:\Users\moujt\AppData\Local\Temp\NovaBrowser-b18dcb9ad37247d7986db9013c40d592\output\appsettings.Development.json
 C:\Users\moujt\AppData\Local\Temp\NovaBrowser-b18dcb9ad37247d7986db9013c40d592\output\appsettings.json
 C:\Users\moujt\AppData\Local\Temp\NovaBrowser-b18dcb9ad37247d7986db9013c40d592\output\pharmacy-management-system.staticwebassets.runtime.json
@@ -281,3 +279,9 @@ C:\Users\moujt\AppData\Local\Temp\NovaBrowser-4ce9a0b8efed4baabaa96e0cce620f0f\o
 C:\Users\moujt\AppData\Local\Temp\NovaBrowser-4ce9a0b8efed4baabaa96e0cce620f0f\output\pharmacy-management-system.runtimeconfig.json
 C:\Users\moujt\AppData\Local\Temp\NovaBrowser-4ce9a0b8efed4baabaa96e0cce620f0f\output\pharmacy-management-system.dll
 C:\Users\moujt\AppData\Local\Temp\NovaBrowser-4ce9a0b8efed4baabaa96e0cce620f0f\output\pharmacy-management-system.pdb
+C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\bin\Debug\net10.0\libman.json
+C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\compressed\og471spfk0-{0}-7mpksbgmd8-7mpksbgmd8.gz
+C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\compressed\1gv0an236h-{0}-p7f3jac8pf-p7f3jac8pf.gz
+C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\compressed\0bg8m1mp66-{0}-wxyjat6u01-wxyjat6u01.gz
+C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\compressed\uprqcj4690-{0}-swvn1wt5j2-swvn1wt5j2.gz
+C:\Users\moujt\Desktop\pharmacy-management-system\pharmacy-management-system\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt

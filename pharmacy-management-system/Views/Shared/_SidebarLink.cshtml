@@ -1,0 +1,15 @@
+@model pharmacy_management_system.ViewModels.SidebarLink
+@{
+    var current = Model.IsCurrent(ViewContext.RouteData.Values["controller"]?.ToString(),
+        ViewContext.RouteData.Values["action"]?.ToString(), Context.Request.Query["filtre"].FirstOrDefault() ?? "");
+    var text = Model.Count > 0 ? $"{Model.Text}, {Model.Count:N0} {Model.CountLabel}" : Model.Text;
+}
+<a class="side-link" aria-label="@text" aria-current="@(current ? "page" : null)" data-rail-tooltip="@text"
+   asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-filtre="@Model.Filter">
+    <i class="side-icon bi bi-@Model.Icon" aria-hidden="true"></i>
+    <span class="side-text">@Model.Text</span>
+    @if (Model.Count > 0)
+    {
+        <span class="side-badge" aria-hidden="true">@(Model.Count > 99 ? "99+" : Model.Count.ToString())</span>
+    }
+</a>

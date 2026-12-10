@@ -18,6 +18,21 @@ L’audit a utilisé Chrome avec le profil HTTPS du projet et une base SQL Serve
 - Tableau de bord à 1440 et 390 px et en thème sombre. [Bureau](screenshots/nova-tableau-de-bord.png) · [Mobile](screenshots/nova-tableau-de-bord-mobile.png) · [Thème sombre](screenshots/nova-tableau-de-bord-sombre.png)
 - Recherche par code-barres et panier en caisse. [Point de vente](screenshots/nova-point-de-vente.png)
 
+## Refonte de la navigation
+
+Le tableau de bord de l’administrateur affiche désormais la recherche, six catégories et les deux liens de Général. Le menu affiche une seule catégorie à la fois. La catégorie active se rouvre au chargement, y compris pour les filtres de stock et de péremption. En mode compact, sélectionner une catégorie développe la barre latérale. Sur mobile et tablette, le menu s’ouvre dans un tiroir. Les actions du compte restent accessibles dans le pied du menu pendant le défilement des liens.
+
+La configuration initiale du tableau de bord passe de 27 à 9 rangées de navigation. L’audit Chrome a ouvert les 26 destinations de l’administrateur, les 18 du pharmacien et les 9 du caissier. Les accès directs à des modules réservés ont été refusés pour les deux rôles concernés. Les contrôles ont couvert le tableau de bord, les médicaments et la caisse aux largeurs de 360, 390, 768, 1024, 1440 et 1920 px, sans débordement horizontal de page. Le parcours a également vérifié les thèmes, le clavier, les infobulles, la recherche, la déconnexion et la console du navigateur.
+
+Les captures ci-dessous utilisent la même base SQL Server temporaire et les mêmes écrans avant et après la refonte.
+
+| Écran | Avant | Après |
+| --- | --- | --- |
+| Tableau de bord, 1440 px | [Ancien menu](screenshots/navigation/before-desktop.png) | [Accordéon Inventaire](screenshots/navigation/after-desktop.png) |
+| Médicaments, 1440 px | [Ancien mode compact](screenshots/navigation/before-compact.png) | [Barre compacte avec infobulle](screenshots/navigation/after-compact.png) |
+| Factures, 1440 px | [Ancien thème sombre](screenshots/navigation/before-dark.png) | [Thème sombre avec Commerce ouvert](screenshots/navigation/after-dark.png) |
+| Tableau de bord, 390 px | [Ancien tiroir](screenshots/navigation/before-mobile.png) | [Tiroir avec Inventaire ouvert](screenshots/navigation/after-mobile.png) |
+
 ## Périmètre restant
 
 L’audit couvre les parcours et largeurs du tableau. Une revue exhaustive WCAG 2.2 AA avec lecteurs d’écran, des essais sur appareils physiques, l’impression sur une imprimante thermique et une session F5 dans l’interface de Visual Studio restent à effectuer.

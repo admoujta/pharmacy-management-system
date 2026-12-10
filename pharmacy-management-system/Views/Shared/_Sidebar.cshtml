@@ -1,66 +1,157 @@
+@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
 @using pharmacy_management_system.Security
+@using pharmacy_management_system.ViewModels
+@inject pharmacy_management_system.Services.InventoryService Inventory
+@inject pharmacy_management_system.Data.ApplicationDbContext Db
 @{
     var admin = User.IsInRole(RoleNames.Administrateur);
     var stock = admin || User.IsInRole(RoleNames.Pharmacien);
-    var sections = new (string Title, (string Controller, string Action, string Text, string Icon, string? Filter)[] Items)[]
-    {
-        ("Général", [("Home", "Index", "Tableau de bord", "dashboard", null), ("Home", "Notifications", "Notifications", "bell", null)]),
-        ("Inventaire", stock ? [
-            ("Medicaments", "Index", "Médicaments", "capsule", null), ("Categories", "Index", "Catégories", "tag", null),
-            ("Lots", "Index", "Lots et stocks", "boxes", null), ("Medicaments", "Index", "Alertes de stock", "alert", "alertes"),
-            ("Lots", "Index", "Alertes de péremption", "calendar", "30"),
-            ("Mouvements", "Index", "Mouvements de stock", "arrows", null),
-            ("Inventaires", "Index", "Inventaires physiques", "clipboard", null)] : []),
-        ("Achats", stock ? [("Fournisseurs", "Index", "Fournisseurs", "truck", null),
-            ("Approvisionnements", "Index", "Approvisionnements", "inbound", null)] : []),
-        ("Commerce", [("Ventes", "Create", "Point de vente", "pos", null), ("Ventes", "Index", "Ventes", "sale", null), ("Paiements", "Index", "Paiements", "wallet", null),
-            ("Factures", "Index", "Factures", "document", null), ("Clients", "Index", "Clients", "people", null)]),
-        ("Finance", admin ? [("Finance", "Index", "Rapports financiers", "chart", null),
-            ("Depenses", "Index", "Dépenses", "receipt", null), ("Retours", "Index", "Retours et quarantaine", "return", null)] : []),
-        ("Administration", admin ? [("Utilisateurs", "Index", "Utilisateurs", "person", null), ("Roles", "Index", "Rôles", "shield", null),
-            ("Journal", "Index", "Journal d’activité", "journal", null), ("Parametres", "Index", "Paramètres", "settings", null),
-            ("Sauvegardes", "Index", "Sauvegardes", "database", null)] : []),
-        ("Compte", [("Account", "Profile", "Mon profil", "person", null), ("Account", "ChangePassword", "Changer le mot de passe", "key", null)])
-    };
+    var commerce = stock || User.IsInRole(RoleNames.Caissier);
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
-    var sprite = Url.Content("~/images/branding/nova-ui.svg");
-    var filter = action == "Index" ? Context.Request.Query["filtre"].ToString() : "";
+    var filter = Context.Request.Query["filtre"].FirstOrDefault() ?? "";
+    var name = User.Identity?.Name ?? "";
+    var role = User.FindFirstValue(ClaimTypes.Role);
+    var initials = string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => char.ToUpperInvariant(part[0])));
+    var unread = 0L;
+    var stockAlerts = 0L;
+    var expiryAlerts = 0L;
+    if (commerce && action != "Error" && int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var employeeId))
+    {
+        unread = await Inventory.CountAlertsAsync(employeeId, includeStock: stock, includePayments: true);
+        if (stock)
+        {
+            var today = DateTime.Today;
+            var cutoff = today.AddDays(31);
+            // Count records matching each destination's default filter.
+            var counts = await Inventory.Medicines(today).Where(item => item.Units == 0 || item.Units <= item.Threshold)
+                .Select(_ => "stock")
+                .Concat(Db.Lots.Where(lot => lot.QuantiteStock > 0 && lot.DatePeremption >= today && lot.DatePeremption < cutoff)
+                    .Select(_ => "expiry"))
+                .GroupBy(type => type)
+                .Select(group => new { Type = group.Key, Count = group.LongCount() })
+                .ToDictionaryAsync(row => row.Type, row => row.Count);
+            stockAlerts = counts.GetValueOrDefault("stock");
+            expiryAlerts = counts.GetValueOrDefault("expiry");
+        }
+    }
+
+    var sections = new (string Id, string Title, string Icon, SidebarLink[] Links)[]
+    {
+        ("general", "Général", "house-door", commerce ? [
+            new("Home", "Index", "Tableau de bord", "grid"),
+            new("Home", "Notifications", "Notifications", "bell", Count: unread, CountLabel: "non lues")
+        ] : []),
+        ("inventory", "Inventaire", "boxes", stock ? [
+            new("Medicaments", "Index", "Médicaments", "capsule"),
+            new("Categories", "Index", "Catégories", "tag"),
+            new("Lots", "Index", "Lots et stocks", "box-seam"),
+            new("Medicaments", "Index", "Alertes de stock", "exclamation-triangle", "alertes", stockAlerts, "médicaments concernés"),
+            new("Lots", "Index", "Alertes de péremption", "calendar-event", "30", expiryAlerts, "lots concernés"),
+            new("Mouvements", "Index", "Mouvements de stock", "arrow-left-right"),
+            new("Inventaires", "Index", "Inventaires physiques", "clipboard-check")
+        ] : []),
+        ("purchases", "Achats", "truck", stock ? [
+            new("Fournisseurs", "Index", "Fournisseurs", "building"),
+            new("Approvisionnements", "Index", "Approvisionnements", "box-arrow-in-down")
+        ] : []),
+        ("commerce", "Commerce", "bag", commerce ? [
+            new("Ventes", "Create", "Point de vente", "pc-display"),
+            new("Ventes", "Index", "Ventes", "receipt"),
+            new("Paiements", "Index", "Paiements", "wallet2"),
+            new("Factures", "Index", "Factures", "file-earmark-text"),
+            new("Clients", "Index", "Clients", "people"),
+            .. (admin ? new SidebarLink[] { new("Retours", "Index", "Retours et quarantaine", "arrow-return-left") } : [])
+        ] : []),
+        ("finance", "Finance", "bar-chart-line", admin ? [
+            new("Finance", "Index", "Rapports financiers", "graph-up"),
+            new("Depenses", "Index", "Dépenses", "cash-coin")
+        ] : []),
+        ("administration", "Administration", "shield-check", admin ? [
+            new("Utilisateurs", "Index", "Utilisateurs", "person"),
+            new("Roles", "Index", "Rôles", "person-lock"),
+            new("Parametres", "Index", "Paramètres", "gear"),
+            new("Journal", "Index", "Journal d’audit", "journal-text"),
+            new("Sauvegardes", "Index", "Sauvegardes", "database")
+        ] : [])
+    };
+    var profile = controller == "Account" && action == "Profile";
+    var password = controller == "Account" && action == "ChangePassword";
 }
 <aside class="sidebar" id="sidebar" aria-label="Menu principal">
     <div class="sidebar-head">
-        <a class="brand" asp-controller="Home" asp-action="Index" aria-label="Pharmacie Nova, tableau de bord"><partial name="_Brand" /></a>
-        <button type="button" class="icon-button drawer-close" aria-label="Fermer le menu"><i class="bi bi-x-lg"></i></button>
-    </div>
-    <nav class="side-nav">
-        @foreach (var section in sections.Where(section => section.Items.Length > 0))
+        @if (commerce)
         {
-            <div class="nav-section">
-                <div class="nav-label">@(section.Title)</div>
-                @foreach (var item in section.Items)
-                {
-                    var active = controller == item.Controller && (controller is not ("Home" or "Account" or "Ventes") || action == item.Action
-                        || controller == "Ventes" && action != "Create" && item.Action == "Index")
-                        && (controller, item.Filter) switch
+            <a class="brand" asp-controller="Home" asp-action="Index" aria-label="Pharmacie Nova, tableau de bord"><partial name="_Brand" /></a>
+        }
+        else
+        {
+            <partial name="_Brand" />
+        }
+        <button class="icon-button sidebar-mode" type="button" aria-label="Réduire le menu" aria-controls="sidebar-navigation" aria-expanded="true">
+            <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
+        </button>
+        <button class="icon-button drawer-close" type="button" aria-label="Fermer le menu"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </div>
+
+    <nav class="side-nav" id="sidebar-navigation" aria-label="Navigation principale">
+        @if (commerce)
+        {
+            <div class="side-utilities">
+                <button class="side-link side-search" type="button" data-sidebar-search data-rail-tooltip="Recherche globale"
+                        aria-label="Recherche globale" aria-keyshortcuts="Control+k Meta+k" aria-controls="global-search">
+                    <i class="side-icon bi bi-search" aria-hidden="true"></i>
+                    <span class="side-text">Rechercher</span>
+                    <kbd aria-hidden="true">Ctrl K</kbd>
+                </button>
+            </div>
+        }
+        @foreach (var group in sections.Where(section => section.Links.Length > 0))
+        {
+            var panelId = $"nav-{group.Id}";
+            var current = group.Links.Any(link => link.IsCurrent(controller, action, filter));
+            var hasUnread = group.Id == "general" && unread > 0;
+            var label = hasUnread ? $"{group.Title}, {unread:N0} notifications non lues" : group.Title;
+            <div class="side-section" data-nav-section="@group.Id" data-current="@(current ? "true" : null)" data-open="@(current ? "true" : "false")">
+                <button class="side-link side-section-toggle" type="button" aria-label="@label"
+                        aria-controls="@panelId" aria-expanded="@(current ? "true" : "false")" data-rail-tooltip="@label">
+                    <i class="side-icon bi bi-@group.Icon" aria-hidden="true"></i>
+                    <span class="side-text">@group.Title</span>
+                    @if (hasUnread)
+                    {
+                        <span class="side-badge" aria-hidden="true">@(unread > 99 ? "99+" : unread.ToString())</span>
+                    }
+                    <i class="bi bi-chevron-down side-chevron" aria-hidden="true"></i>
+                </button>
+                <div class="side-section-panel" id="@panelId" inert="@(current ? null : "inert")">
+                    <div class="side-section-links">
+                        @foreach (var link in group.Links)
                         {
-                            ("Lots", "30") => filter is "30" or "60" or "90" or "perimes",
-                            ("Lots", null) => filter is not ("30" or "60" or "90" or "perimes"),
-                            ("Medicaments", "alertes") => filter is "alertes" or "rupture" or "faible",
-                            ("Medicaments", null) => filter is not ("alertes" or "rupture" or "faible"),
-                            _ => true
-                        };
-                    <a class="side-link @(active ? "active" : null)" title="@item.Text" aria-label="@item.Text" aria-current="@(active ? "page" : null)"
-                       asp-controller="@item.Controller" asp-action="@item.Action" asp-route-filtre="@item.Filter">
-                        <svg class="side-icon" aria-hidden="true"><use href="@(sprite + "#" + item.Icon)" /></svg><span>@item.Text</span>
-                    </a>
-                }
-                @if (section.Title == "Compte")
-                {
-                    <form asp-controller="Account" asp-action="Logout" method="post">
-                        <button class="side-link" title="Déconnexion" aria-label="Déconnexion" type="submit"><svg class="side-icon" aria-hidden="true"><use href="@(sprite + "#logout")" /></svg><span>Déconnexion</span></button>
-                    </form>
-                }
+                            <partial name="_SidebarLink" model="link" />
+                        }
+                    </div>
+                </div>
             </div>
         }
     </nav>
+
+    <div class="sidebar-footer">
+        <div class="dropup">
+            <button class="account-trigger @((profile || password) ? "account-current" : null)" data-bs-toggle="dropdown" type="button"
+                    aria-expanded="false" aria-controls="sidebar-account" aria-label="Compte de @name, @role" title="Compte de @name">
+                <span class="avatar" aria-hidden="true">@initials</span>
+                <span class="account-name"><strong>@name</strong><small>@role</small></span>
+                <i class="bi bi-chevron-expand" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-menu" id="sidebar-account">
+                <a class="dropdown-item" asp-controller="Account" asp-action="Profile" aria-current="@(profile ? "page" : null)"><i class="bi bi-person" aria-hidden="true"></i> Mon profil</a>
+                <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword" aria-current="@(password ? "page" : null)"><i class="bi bi-key" aria-hidden="true"></i> Changer le mot de passe</a>
+                <div class="dropdown-divider"></div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Déconnexion</button>
+                </form>
+            </div>
+        </div>
+    </div>
 </aside>
